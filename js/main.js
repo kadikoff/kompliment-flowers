@@ -100,7 +100,8 @@ function fly(el){
   f.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-120}px) scale(.5) rotate(-8deg)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.06)`,opacity:.4}],{duration:900,easing:'cubic-bezier(.5,0,.2,1)'}).onfinish=()=>{f.remove();bump()};
 }
 function bump(){const b=$('#cartBtn');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
-let tt;function toast(t){if(mob()&&$('#modal').classList.contains('on'))return;$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),3800)}
+// уведомление «в корзине» не показываем поверх открытой корзины и карточки — там своя кнопка перехода
+let tt;function toast(t){if($('#modal').classList.contains('on')||$('#drawer').classList.contains('on'))return;$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),3800)}
 $('#toastB').onclick=()=>{$('#toast').classList.remove('on');openCart()};
 
 function renderCart(){
@@ -108,6 +109,9 @@ function renderCart(){
   $('#cartN').textContent=n;$('#cartN').classList.toggle('on',n>0);
   $('#cartS').textContent=s<1000?s+'₽':(s<10000?String(Math.floor(s/100)/10).replace('.',','):Math.round(s/1000))+'т.₽';$('#cartS').classList.toggle('on',n>0);$('#cartBtn').title=n?`Корзина: ${n} шт · ${fmt(s)}`:'Корзина';
   $('#dN').textContent=n||'';$('#tot').textContent=fmt(s);
+  // под суммой: цена без скидок (если есть) или число товаров, и значок подарка
+  {const w=n%10==1&&n%100!=11?'товар':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'товара':'товаров',old=cart.reduce((a,c)=>a+(byId[c.id].old||byId[c.id].price)*c.q,0);
+   $('#totS').innerHTML=n?`${old>s?`<s>${fmt(old)}</s>`:`${n} ${w}`}${s>=GIFT?' <i title="Подарок к заказу">🎁</i>':''}`:'Итого'}
   const left=GIFT-s,gp=$('#gp');
   gp.classList.toggle('got',left<=0);
   $('#gpT').innerHTML=s===0?`Подарок к каждой покупке от <b>${fmt(GIFT)}</b>`:left>0?`Добавьте ещё <b>${fmt(left)}</b> — и получите подарок`:'Подарок к заказу ваш! Положим его вместе с букетом';
@@ -120,7 +124,7 @@ function renderCart(){
   $('#upsell').style.display=n&&!coOpen?'':'none';
   $('#upRow').innerHTML=ups.map(id=>{const p=byId[id];return `<div class="up" data-up="${id}"><img src="${p.img}" alt=""><b>${p.name}</b><span>+ ${fmt(p.price)}</span></div>`}).join('');
   $('#goCo').disabled=!n;$('#goCo').style.opacity=n?1:.4;
-  if(coOpen){if(n)$('#goCo').textContent=`Отправить заказ · ${fmt(s)}`;else if(!undo.length)setCo(false)}
+  if(coOpen){if(n)$('#goCo').textContent='Оплатить онлайн';else if(!undo.length)setCo(false)}
 }
 /* отмена удаления: строка «Вы удалили … · Вернуть» с отсчётом */
 const UNDO=5;let undo=[];
@@ -170,25 +174,32 @@ ov.onclick=closeAll;$$('[data-close]').forEach(b=>b.onclick=closeAll);
 addEventListener('keydown',e=>{if(e.key=='Escape')coOpen&&dr.classList.contains('on')?setCo(false):closeAll()});
 $('#dX').onclick=$('#dBack').onclick=()=>coOpen?setCo(false):closeAll();
 $('#cartBtn').onclick=openCart;
-function setCo(on){coOpen=on;$('#co').classList.toggle('on',on);$('#cList').style.display='';$('#upsell').style.display=on||!count()?'none':'';$('#dTitle').firstChild.textContent=on?'Оформление':'Корзина';$('#coH').hidden=!on;$('#dBack').hidden=!on;dr.classList.toggle('full',on);$('#goCo').textContent=on?`Отправить заказ · ${fmt(total())}`:'Оформить заказ'}
+function setCo(on){coOpen=on;$('#co').classList.toggle('on',on);$('#cList').style.display='';$('#upsell').style.display=on||!count()?'none':'';$('#dTitle').firstChild.textContent=on?'Оформление':'Корзина';$('#coH').hidden=true;$('#dBack').hidden=!on;dr.classList.toggle('full',on);$('#goCo').textContent=on?'Оплатить онлайн':'К оформлению'}
 $('#coBack').onclick=()=>setCo(false);
+// оформление: доставка или самовывоз — разные поля
+function setMode(m){const pk=m=='pickup';$('#co').classList.toggle('pickup',pk);$$('#coMode [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode==m));$('#whenH').textContent=pk?'Когда заберёте':'Когда доставить'}
+$('#coMode').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)};
+$('#stores').onchange=()=>$('#stores').classList.remove('err');
 const dt=$('#o-date');const today=new Date();dt.min=new Date(today-today.getTimezoneOffset()*6e4).toISOString().slice(0,10);dt.value=dt.min;
 $('#goCo').onclick=()=>{
   if(!count())return;
   if(!coOpen){setCo(true);$('#drawer .body').scrollTop=0;return}
   let ok=true;
-  [['#o-name',v=>v.trim().length>1],['#o-phone',v=>v.replace(/\D/g,'').length==11],['#o-addr',v=>v.trim().length>4]].forEach(([s,f])=>{const el=$(s),g=f(el.value);el.parentNode.classList.toggle('err',!g);if(!g)ok=false});
+  const pk=$('#co').classList.contains('pickup'),store=$('#stores input:checked');
+  if(pk){$('#stores').classList.toggle('err',!store);if(!store)ok=false}
+  $('#o-addr').parentNode.classList.remove('err');
+  [['#o-name',v=>v.trim().length>1],['#o-phone',v=>v.replace(/\D/g,'').length==11],...(pk?[]:[['#o-addr',v=>v.trim().length>4]])].forEach(([s,f])=>{const el=$(s),g=f(el.value);el.parentNode.classList.toggle('err',!g);if(!g)ok=false});
   const c1=$('#o-c1');c1.closest('.chk').classList.toggle('err',!c1.checked);if(!c1.checked)ok=false;
   if(!ok){const e=$('#co .err');e&&e.scrollIntoView({block:'center',behavior:'smooth'});return}
   const num=Math.floor(1000+Math.random()*9000);
-  $('#doneT').innerHTML=`Номер заказа <b>№${num}</b> на ${fmt(total())}${total()>=GIFT?' + подарок 🎁':''}.<br>Оператор свяжется с вами в течение 1 минуты, чтобы подтвердить детали.`;
+  $('#doneT').innerHTML=`Номер заказа <b>№${num}</b> на ${fmt(total())}${total()>=GIFT?' + подарок 🎁':''}.<br>${pk?`Самовывоз: ${store.value}.<br>`:''}Оператор свяжется с вами в течение 1 минуты, чтобы подтвердить детали.`;
   undo.forEach(u=>clearInterval(u.tm));undo=[];cart=[];save();setCo(false);renderCart();markCards();
   $('#cList').style.display='none';$('#upsell').style.display='none';$('#dft').style.display='none';$('#gp').style.display='none';$('#done').classList.add('on');
 };
 
 /* модалка товара */
 let mId=null,mList=null,mPh=0;
-function setPhoto(i){const gl=GAL[mId]||[];if(gl.length<2)return false;if(i<0||i>=gl.length)return false;mPh=i;const im=$('#m-img');im.classList.add('pf');setTimeout(()=>{im.src=gl[i];im.classList.remove('pf')},150);$$('#mthumbs button').forEach((b,j)=>b.classList.toggle('on',j==i));return true}
+function setPhoto(i){const gl=GAL[mId]||[];if(gl.length<2)return false;if(i<0||i>=gl.length)return false;mPh=i;const st=$('#mstrip');if(st.clientWidth)st.scrollTo({left:i*st.clientWidth,behavior:'instant'});$$('#mdots i').forEach((d,j)=>d.classList.toggle('on',j==i));const im=$('#m-img');im.classList.add('pf');setTimeout(()=>{im.src=gl[i];im.classList.remove('pf')},150);$$('#mthumbs button').forEach((b,j)=>b.classList.toggle('on',j==i));return true}
 function openModal(id,lst){
   mFrom=null;
   mList=lst&&lst.length>1?lst:null;fillModal(id);
@@ -199,18 +210,22 @@ function stepModal(d){
   const i=(mList.indexOf(mId)+d+mList.length)%mList.length,nid=mList[i];
   md.classList.add('sw');
   const im=new Image();im.src=byId[nid].img;
-  setTimeout(()=>{fillModal(nid);$('#modal .bd').scrollTop=0;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>md.classList.remove('sw'))},260);
+  setTimeout(()=>{fillModal(nid);$('#modal .bd').scrollTop=0;md.scrollTop=0;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>md.classList.remove('sw'))},260);
 }
 function fillModal(id){
   const p=byId[id];mId=id;syncModal();
   const nv=$('#mnav');nv.hidden=!mList;mPh=0;
   const gl=GAL[id]||[byId[id].img];$('#modal .ph').classList.toggle('one',gl.length<2);$('#mthumbs').innerHTML=gl.length>1?gl.map((s,i)=>`<button data-ph="${i}"${i?'':' class="on"'} aria-label="Фото ${i+1}"><img src="${s}" alt=""></button>`).join(''):'';
   if(mList){const i=mList.indexOf(id);$('#m-pos').textContent=`${i+1} / ${mList.length}`;[mList[(i+1)%mList.length],mList[(i-1+mList.length)%mList.length]].forEach(n=>{new Image().src=byId[n].img})}
+  $('#mstrip').innerHTML=gl.map((s,i)=>`<img src="${s}" alt="${i?'':p.name}" draggable="false">`).join('');$('#mstrip').scrollLeft=0;
+  $('#mdots').innerHTML=gl.length>1?gl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join(''):'';
   $('#m-img').src=p.img;$('#m-img').alt=p.name;$('#m-name').textContent=p.name;$('#m-cat').textContent=catName(p);
   $('#m-ds').textContent=descr(p);
   $('#m-pr').innerHTML=fmt(p.price)+(p.old?`<s>${fmt(p.old)}</s><span class="off">−${Math.round((1-p.price/p.old)*100)}%</span>`:'');
   $('#m-gift').textContent=p.price>=GIFT?'Подарок к этому букету — уже включён':`Подарок — при заказе от ${fmt(GIFT)}`;
 }
+// телефон: фото листаются пальцем (лента со «щелчком»), точки показывают текущее
+$('#mstrip').addEventListener('scroll',()=>{const st=$('#mstrip'),i=Math.round(st.scrollLeft/Math.max(1,st.clientWidth));if(i!==mPh){mPh=i;$$('#mdots i').forEach((d,j)=>d.classList.toggle('on',j==i))}},{passive:true});
 $('#mthumbs').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)setPhoto(+b.dataset.ph)};
 $('#m-prev').onclick=()=>stepModal(-1);
 $$('.modal .pca').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=(GAL[mId]||[]).length;if(n>1)setPhoto((mPh+ +b.dataset.mp+n)%n)});
@@ -218,12 +233,25 @@ $('#m-next').onclick=()=>stepModal(1);
 addEventListener('keydown',e=>{if(e.key=='ArrowRight')stepModal(1);if(e.key=='ArrowLeft')stepModal(-1)});
 {let sx=0,sy=0;const ph=$('#modal .ph');
 ph.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-ph.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const d=dx<0?1:-1;if(!setPhoto(mPh+d))stepModal(d)}},{passive:true});}
+ph.addEventListener('touchend',e=>{if(mob())return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const d=dx<0?1:-1;if(!setPhoto(mPh+d))stepModal(d)}},{passive:true});}
+// телефон: свайп ниже фото вправо/влево — соседний букет; карточка едет за пальцем
+{let sx=0,sy=0,dx=0,ax=0,busy=false;const bd=$('#modal .bd');
+ const setX=(x,anim)=>{md.classList.toggle('drag',!anim);md.style.setProperty('--sx',x+'px')};
+ bd.addEventListener('touchstart',e=>{if(!mob()||!mList||busy)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;ax=0},{passive:true});
+ bd.addEventListener('touchmove',e=>{if(!mob()||!mList||busy)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
+   if(!ax){if(Math.abs(x)<10&&Math.abs(y)<10)return;ax=Math.abs(x)>Math.abs(y)*1.2?1:-1}
+   if(ax===1){dx=x;setX(dx,false)}},{passive:true});
+ const end=()=>{if(ax!==1){ax=0;return}ax=0;const w=innerWidth;
+   if(Math.abs(dx)<w*.22){setX(0,true);return}
+   busy=true;const d=dx<0?1:-1;setX(-d*w,true);
+   setTimeout(()=>{const i=(mList.indexOf(mId)+d+mList.length)%mList.length;fillModal(mList[i]);md.scrollTop=0;setX(d*w,false);
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{setX(0,true);setTimeout(()=>{busy=false;md.classList.remove('drag')},300)}))},230)};
+ bd.addEventListener('touchend',end);bd.addEventListener('touchcancel',()=>{ax=0;setX(0,true)});}
 function syncModal(){if(mId==null)return;const c=cart.find(c=>c.id==mId);$('#m-buy').classList.toggle('in',!!c);if(c)$('#m-cnt').textContent=`${c.q} шт`}
 $('#m-add').onclick=()=>add(mId,1,$('#m-img'));
 $('#m-inc').onclick=()=>add(mId,1);
 $('#m-dec').onclick=()=>{const c=cart.find(c=>c.id==mId);if(c){c.q--;if(c.q<1)cart=cart.filter(x=>x!==c);save();renderCart();markCards();bump()}};
-$('#m-one').onclick=()=>{if(!cart.find(c=>c.id==mId))add(mId,1);openCart();setCo(true)};
+$('#m-go').onclick=()=>openCart();
 
 /* ---------- каталог ---------- */
 const FIL=[['all','Все'],['hit','Хиты'],['sale','Скидки'],['rose','Розы'],['tulip','Тюльпаны'],['chrys','Хризантемы'],['author','Авторские'],['basket','Корзины и кашпо'],['balloon','С шарами'],['budget','До 3&nbsp;000&nbsp;₽'],['premium','Премиум']];
@@ -259,7 +287,7 @@ $('#moreBtn').onclick=()=>{const before=shown;shown+=STEP;const L=list(),g=$('#g
 document.addEventListener('click',e=>{
   const cq=e.target.closest('[data-cq]');if(cq){e.preventDefault();const id=cq.dataset.cq;if(+cq.dataset.d>0){add(id,1)}else{const c=cart.find(c=>c.id==id);if(c){c.q--;if(c.q<1)cart=cart.filter(x=>x!==c);save();renderCart();markCards();bump()}}return}
   const a=e.target.closest('[data-add]');if(a){e.preventDefault();add(a.dataset.add,1,a.closest('.card').querySelector('.ph img'));return}
-  const o=e.target.closest('[data-open]');if(o){openModal(o.dataset.open,o.closest('#grid')?list().map(p=>String(p.id)):null);const sl=o.querySelector('.sl'),ci=sl?Math.round(sl.scrollLeft/sl.clientWidth):0;if(ci>0)setPhoto(ci);return}
+  const o=e.target.closest('[data-open]');if(o){openModal(o.dataset.open,o.closest('#grid')?list().map(p=>String(p.id)):(()=>{const box=o.closest('.res');return box?[...new Set([...box.querySelectorAll('[data-open]')].map(x=>x.dataset.open))]:null})());const sl=o.querySelector('.sl'),ci=sl?Math.round(sl.scrollLeft/sl.clientWidth):0;if(ci>0)setPhoto(ci);return}
 });
 renderGrid(false);
 // фото в карточках каталога: наведение по зонам (ПК) и свайп (телефон)
@@ -269,7 +297,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.card .ca');if(!
 
 /* ---------- хиты ---------- */
 $$('.hc[data-id] .add').forEach(b=>b.onclick=()=>add(b.closest('.hc').dataset.id,1,b.closest('.hc').querySelector('.im')));
-$$('.hc[data-id] .im').forEach(i=>{i.style.cursor='pointer';i.style.pointerEvents='auto';i.onclick=()=>openModal(i.closest('.hc').dataset.id)});
+$$('.hc[data-id] .im').forEach(i=>{i.style.cursor='pointer';i.style.pointerEvents='auto';i.onclick=()=>openModal(i.closest('.hc').dataset.id,$$('.hc[data-id]').map(h=>h.dataset.id))});
 const hits=$('#hits'),track=$('#track');
 function sizeHits(){if(mob()){hits.style.height='';return}hits.style.height=(innerHeight+Math.max(0,track.scrollWidth-innerWidth+innerWidth*.08))+'px'}
 

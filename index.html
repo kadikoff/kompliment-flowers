@@ -284,15 +284,14 @@
 <div class="ov" id="ov"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true">
   <button class="xbtn" data-close aria-label="Закрыть">×</button>
-  <div class="ph"><div class="mthumbs" id="mthumbs"></div><div class="pv"><img id="m-img" alt=""><button type="button" class="pca p" data-mp="-1" aria-label="Предыдущее фото"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 3L5 8l5 5"/></svg></button><button type="button" class="pca n" data-mp="1" aria-label="Следующее фото"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3l5 5-5 5"/></svg></button><div class="mnav" id="mnav" hidden><button id="m-prev" aria-label="Предыдущий букет"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg></button><span id="m-pos"></span><button id="m-next" aria-label="Следующий букет"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg></button></div></div></div>
+  <div class="ph"><div class="mthumbs" id="mthumbs"></div><div class="pv"><img id="m-img" alt=""><div class="mstrip" id="mstrip"></div><div class="mdots" id="mdots"></div><button type="button" class="pca p" data-mp="-1" aria-label="Предыдущее фото"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 3L5 8l5 5"/></svg></button><button type="button" class="pca n" data-mp="1" aria-label="Следующее фото"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3l5 5-5 5"/></svg></button><div class="mnav" id="mnav" hidden><button id="m-prev" aria-label="Предыдущий букет"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg></button><span id="m-pos"></span><button id="m-next" aria-label="Следующий букет"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg></button></div></div></div>
   <div class="bd">
     <span class="lbl" id="m-cat">Букет</span>
     <h3 id="m-name"></h3>
     <div class="pr" id="m-pr"></div>
     <p class="ds" id="m-ds"></p>
     <ul><li>Свежие цветы, сборка в день заказа</li><li>Доставка по Оренбургу в назначенное время</li><li>Оператор перезвонит через 1 минуту</li><li id="m-gift">Подарок к заказу от 2&nbsp;500&nbsp;₽</li></ul>
-    <div class="acts"><div class="mbuy" id="m-buy"><button class="btn btn-w" id="m-add"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>В корзину</button><div class="mcq"><button id="m-dec" aria-label="Убрать одну">−</button><b id="m-cnt">1 шт</b><button id="m-inc" aria-label="Добавить ещё">+</button></div></div></div>
-    <button class="btn btn-o" id="m-one" style="margin-top:12px;justify-content:center;width:100%">Купить в 1 клик</button>
+    <div class="acts"><div class="mbuy" id="m-buy"><button class="btn btn-w" id="m-add"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>В корзину</button><button type="button" class="btn mgo" id="m-go"><span><b>В корзине</b><small>Перейти</small></span></button><div class="mcq"><button id="m-dec" aria-label="Убрать одну">−</button><b id="m-cnt">1 шт</b><button id="m-inc" aria-label="Добавить ещё">+</button></div></div></div>
   </div>
 </div>
 
@@ -303,11 +302,23 @@
     <div id="cList"><div class="gp" id="gp"><div class="tl"><span>🎁</span><div id="gpT"></div></div><div class="tk"><i id="gpI" style="width:0"></i></div></div><div id="cItems"></div></div>
     <div class="upsell" id="upsell"><div class="uph"><h5>Добавьте к букету</h5><div class="uarr"><button type="button" data-us="-1" aria-label="Назад"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5"/></svg></button><button type="button" data-us="1" aria-label="Вперёд"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></button></div></div><div class="row" id="upRow"></div></div>
     <form class="co" id="co" novalidate>
+      <div class="seg" id="coMode"><button type="button" data-mode="delivery" class="on">Доставка</button><button type="button" data-mode="pickup">Самовывоз</button></div>
+      <div class="pk">
+        <h4>Откуда заберёте</h4>
+        <div class="stores" id="stores">
+          <label class="sto"><input type="radio" name="store" value="ул. Инверторная, 37/1"><span><b>ул. Инверторная, 37/1</b><small>Оренбург</small></span></label>
+          <label class="sto"><input type="radio" name="store" value="ул. Буденного, 10А"><span><b>ул. Буденного, 10А</b><small>Оренбург</small></span></label>
+          <label class="sto"><input type="radio" name="store" value="пр. Победы, 155В"><span><b>пр. Победы, 155В</b><small>Оренбург</small></span></label>
+        </div>
+      </div>
       <h4>Ваши контакты</h4>
       <div class="g2"><div class="fld"><input id="o-name" placeholder=" " autocomplete="name"><label for="o-name">Ваше имя</label></div><div class="fld"><input id="o-phone" class="phone" placeholder=" " inputmode="tel" autocomplete="tel"><label for="o-phone">Ваш телефон</label></div></div>
-      <h4>Получатель</h4>
-      <div class="g2"><div class="fld"><input id="o-rn" placeholder=" "><label for="o-rn">Имя получателя</label></div><div class="fld"><input id="o-rp" class="phone" placeholder=" " inputmode="tel"><label for="o-rp">Телефон получателя</label></div></div>
-      <div class="fld"><input id="o-addr" placeholder=" "><label for="o-addr">Адрес доставки в Оренбурге</label></div>
+      <div class="dl">
+        <h4>Получатель</h4>
+        <div class="g2"><div class="fld"><input id="o-rn" placeholder=" "><label for="o-rn">Имя получателя</label></div><div class="fld"><input id="o-rp" class="phone" placeholder=" " inputmode="tel"><label for="o-rp">Телефон получателя</label></div></div>
+        <div class="fld"><input id="o-addr" placeholder=" "><label for="o-addr">Адрес доставки в Оренбурге</label></div>
+      </div>
+      <h4 id="whenH">Когда доставить</h4>
       <div class="g2"><div class="fld"><input id="o-date" type="date" placeholder=" "><label for="o-date">Дата</label></div><div class="fld"><select id="o-time"><option>09:00–12:00</option><option>12:00–15:00</option><option>15:00–18:00</option><option>18:00–21:00</option><option>Как можно скорее</option></select><label for="o-time">Время</label></div></div>
       <div class="fld"><textarea id="o-card" placeholder=" " maxlength="200"></textarea><label for="o-card">Текст открытки (необязательно)</label></div>
       <label class="anon"><input type="checkbox" id="o-anon"><i class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5c0-1.5 1.5-2.5 4.5-2.5 2 0 3.2.8 4.5.8S14.5 8 16.5 8c3 0 4.5 1 4.5 2.5 0 3-1.8 5-4.3 5-2 0-3.2-1.6-4.7-1.6S9.3 15.5 7.3 15.5C4.8 15.5 3 13.5 3 10.5Z"/><path d="M7 11.2h1.6M15.4 11.2H17"/></svg></i><span><b>Анонимный сюрприз</b><small>Не скажем получателю, от кого букет</small></span><em class="sw"></em></label>
@@ -316,7 +327,7 @@
     </form>
     <div class="done" id="done"><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>Заказ принят!</h3><p id="doneT">Оператор свяжется с вами в течение 1 минуты, чтобы подтвердить заказ.</p><a class="btn btn-o" href="https://t.me/kompliment_oren_bot" target="_blank" rel="noopener">Написать в Телеграм</a></div>
   </div>
-  <div class="ft" id="dft"><div class="tot"><span>Итого</span><b id="tot">0&nbsp;₽</b></div><button class="btn btn-w" id="goCo">Оформить заказ</button></div>
+  <div class="ft" id="dft"><div class="tot"><b id="tot">0&nbsp;₽</b><span id="totS">Итого</span></div><button class="btn btn-w" id="goCo">К оформлению</button></div>
 </aside>
 
 <div class="toast" id="toast"><span id="toastT">Добавлено в корзину</span><button id="toastB">Оформить</button></div>

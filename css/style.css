@@ -9,7 +9,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{background:var(--cream);color:var(--ink);font:400 16px/1.55 var(--sans);overflow-x:clip;font-variant-numeric:lining-nums}
 body.lock{overflow:hidden}
 html.lock{overflow:hidden;scrollbar-gutter:stable}
-.modal,.drawer,#cList,.res{overscroll-behavior:contain}
+.modal,.drawer,.drawer .body,.res{overscroll-behavior:contain}
 @media (min-width:901px){.modal .bd{overscroll-behavior:contain}}
 .ov{touch-action:none;overscroll-behavior:contain}
 img{display:block;max-width:100%}
@@ -665,14 +665,6 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .cempty{text-align:center;padding:70px 10px;color:var(--ink2)}
 .cempty b{display:block;font:italic 30px/1.2 var(--serif);color:var(--ink);margin-bottom:10px}
 .upsell{margin:20px 0 10px}
-/* корзина: скроллится только список товаров */
-.drawer:not(.full) .body{display:flex;flex-direction:column;overflow:hidden;padding-top:16px}
-.drawer:not(.full) .body:has(.done.on){display:block;overflow:auto}
-.drawer:not(.full) #cList{flex:1 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(42,12,19,.2) transparent;padding:0 16px;border-radius:22px;background:rgba(42,12,19,.035);box-shadow:inset 0 10px 16px -12px rgba(42,12,19,.35),inset 0 -10px 16px -12px rgba(42,12,19,.35),inset 0 0 0 1px rgba(42,12,19,.06)}
-.drawer:not(.full) #cList .ci:last-child{border-bottom:0}
-/* подарок — первая строка списка, прокручивается вместе с товарами */
-#cList .gp{margin:14px 0 4px}
-.drawer:not(.full) .upsell{flex:none}
 /* корзина и оформление: компактнее всё вокруг списка */
 .drawer .hd{padding-top:18px;padding-bottom:14px}
 .drawer .hd h3{font-size:30px}
@@ -684,7 +676,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .drawer .ci img{width:62px;height:76px;border-radius:12px}
 .drawer .ci h4{font-size:16px;margin-bottom:3px}
 .drawer .ci .qs{margin-top:6px;height:30px}
-.drawer .upsell{margin:12px 0 4px}
+.drawer .upsell{margin:16px 0 8px;padding-top:16px;border-top:1px solid rgba(42,12,19,.08)}
 .drawer .upsell h5{margin-bottom:8px}
 .drawer .upsell .uph{margin-bottom:8px}
 .drawer .up{width:118px;padding:6px;font-size:12px;border-radius:14px}
@@ -722,6 +714,14 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .drawer .tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
 .drawer .tot b{font:500 34px var(--serif)}
 .drawer .ft .btn{width:100%;justify-content:center}
+/* низ корзины и оформления: сумма слева, кнопка справа — одной строкой */
+.drawer .ft{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.drawer .ft .tot{flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;margin:0}
+.drawer .ft .tot b{font:500 26px/1 var(--serif);white-space:nowrap}
+.drawer .ft .tot span{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.drawer .ft .tot s{opacity:.75}
+.drawer .ft .tot i{font-style:normal}
+.drawer .ft .btn{width:auto;flex:none;height:52px;padding:0 24px;font-size:15px}
 .co{display:none;padding:10px 0 20px}
 .co.on{display:block}
 .co h4,.coh{font:600 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--wine);margin:22px 0 12px}
@@ -738,6 +738,38 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .co .fld input,.co .fld select,.co .fld textarea{background:#fff;border-color:rgba(42,12,19,.1)}
 .co .fld input:focus,.co .fld textarea:focus,.co .fld select:focus{border-color:var(--wine)}
 .co .fld select{appearance:none;cursor:pointer}
+/* корзина: прокручивается вся панель — подарок, товары, в конце «Добавьте к букету»; итог и кнопка закреплены внизу */
+#cList .gp{margin:4px 0 6px}
+.drawer #cItems .ci:last-child{border-bottom:0}
+/* оформление: заказ не дублируем, сначала выбор «Доставка / Самовывоз» */
+.drawer.full #cItems{display:none}
+.seg{display:flex;padding:4px;border-radius:99px;background:rgba(42,12,19,.06);margin:14px 0 4px}
+.seg button{flex:1;height:44px;border-radius:99px;font-weight:600;font-size:14px;color:var(--ink2);transition:background .3s var(--ease),color .3s}
+.seg button.on{background:var(--wine);color:#fff;box-shadow:0 8px 18px -10px rgba(147,25,46,.8)}
+.co:not(.pickup) .pk,.co.pickup .dl,.co.pickup .anon{display:none}
+.stores{display:grid;gap:8px}
+.sto{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:14px;background:#fff;border:1.5px solid rgba(42,12,19,.1);cursor:pointer;transition:border-color .25s}
+.sto input{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin:0;flex:none;border-radius:50%;border:1.5px solid rgba(42,12,19,.3);transition:.25s}
+.sto input:checked{border-color:var(--wine);background:var(--wine);box-shadow:inset 0 0 0 4px #fff}
+.sto:has(input:checked){border-color:var(--wine)}
+.sto span{display:flex;flex-direction:column;gap:2px}
+.sto b{font-weight:600;font-size:14.5px}
+.sto small{font-size:12px;color:var(--ink2)}
+.stores.err .sto{border-color:#E5484D}
+/* карточка: после добавления — «В корзине · Перейти» и счётчик */
+.mbuy{gap:10px}
+.mbuy #m-go,.mbuy .mcq{display:none}
+.mbuy.in #m-add{display:none}
+.mbuy.in #m-go{display:inline-flex}
+.mbuy.in .mcq{display:flex;position:static;flex:none;width:168px;background:var(--blush);color:var(--ink);box-shadow:none}
+.mbuy .mcq button{background:#fff;color:var(--ink)}
+.mbuy .mcq button:hover{background:var(--ink);color:#fff}
+.mgo{flex:1;justify-content:center;background:var(--wine);color:#fff;box-shadow:0 14px 34px -14px rgba(147,25,46,.7)}
+.mgo:before{background:var(--deep)}
+.mgo span{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.mgo b{font-weight:600;font-size:15px}
+.mgo small{font-size:12px;font-weight:500;opacity:.75}
+.mstrip,.mdots{display:none}
 .co .chk{margin:8px 0;color:var(--ink)}
 .anon{display:flex;align-items:center;gap:14px;margin:12px 0 10px;padding:14px 16px;border-radius:18px;background:linear-gradient(120deg,rgba(231,169,166,.22),rgba(247,217,168,.18));border:1.5px dashed rgba(147,25,46,.35);color:var(--ink);cursor:pointer;position:relative;transition:background .4s,border-color .4s,color .4s,box-shadow .4s}
 .anon:hover{border-color:var(--wine)}
@@ -897,3 +929,26 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .gp{margin:14px 20px 0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== телефон: карточка товара на весь экран, фото листаются пальцем, кнопка закреплена внизу ===== */
+@media (max-width:900px){
+  .modal{top:0;bottom:0;max-height:none;border-radius:0}
+  .modal .ph{display:block;height:auto;min-height:0;background:none}
+  .modal .mthumbs,.modal .mnav{display:none!important}
+  .modal .ph .pv{aspect-ratio:4/5;max-height:70vh;max-height:70dvh;min-height:0;border-radius:0!important}
+  #m-img{display:none}
+  .mstrip{display:flex;position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .mstrip::-webkit-scrollbar{display:none}
+  .mstrip img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always}
+  .mdots{display:flex;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);gap:6px;padding:7px 10px;border-radius:99px;background:rgba(251,247,242,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .mdots:empty{display:none}
+  .mdots i{width:6px;height:6px;border-radius:3px;background:rgba(42,12,19,.25);transition:width .3s var(--ease),background .3s}
+  .mdots i.on{width:18px;background:var(--wine)}
+  .modal .bd{overflow:visible;padding-bottom:0}
+  .modal .acts{position:sticky;bottom:0;z-index:2;margin:auto -22px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -12px 24px -20px rgba(42,12,19,.6)}
+  .mbuy.in .mcq{width:150px}
+  /* свайп ниже фото — соседний букет: карточка едет за пальцем */
+  .modal{overflow-x:hidden;background:var(--paper)}
+  .modal .ph,.modal .bd{transform:translateX(var(--sx,0px));transition:transform .28s var(--ease)}
+  .modal.drag .ph,.modal.drag .bd{transition:none}
+  .modal .bd{touch-action:pan-y pinch-zoom}
+}
