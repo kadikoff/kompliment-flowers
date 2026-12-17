@@ -339,6 +339,28 @@ $('#hbq').style.transition='transform .8s cubic-bezier(.22,1,.36,1)';$('#ptag').
 
 /* ---------- подбор ---------- */
 const ans={};
+// Блок «Подбор»: колесо над ним целиком ведём сами, с первого щелчка.
+// Курсор над панелью с букетами — листается она; упёрлась в край или курсор не над ней — листается страница.
+// Сами — потому что Chrome закрепляет жест за тем, что начал листать, и не даёт переключиться ~1 с.
+{const pick=$('#pick'),r=$('#res'),de=document.documentElement;let A=null;
+ const pos=el=>el==de?scrollY:el.scrollTop,max=el=>el==de?de.scrollHeight-innerHeight:el.scrollHeight-el.clientHeight;
+ const set=(el,y)=>el==de?scrollTo(0,y):el.scrollTop=y;
+ const end=()=>{if(!A)return;cancelAnimationFrame(A.raf);set(A.el,A.tgt);if(A.el==de)de.style.scrollBehavior='';A=null};
+ const step=()=>{const c=pos(A.el),d=A.tgt-c;if(Math.abs(d)<1||c===A.last){end();return}
+   A.last=c;set(A.el,c+d*.25);A.raf=requestAnimationFrame(step)};
+ const room=(el,dy)=>{const y=A&&A.el==el?A.tgt:pos(el);return dy<0?y>0:y<max(el)-1};
+ const move=(el,dy)=>{
+   if(A&&A.el!=el)end();
+   if(Math.abs(dy)<40){end();set(el,Math.max(0,Math.min(max(el),pos(el)+dy)));return} // тачпад — сразу
+   if(!A){A={el,tgt:pos(el),last:null,raf:0};if(el==de)de.style.scrollBehavior='auto';A.raf=requestAnimationFrame(step)}
+   A.tgt=Math.max(0,Math.min(max(el),A.tgt+dy))};
+ addEventListener('wheel',e=>{
+   if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.cancelable)return;
+   const u=document.elementFromPoint(e.clientX,e.clientY);if(!u||!pick.contains(u))return;
+   const dy=e.deltaY*(e.deltaMode==1?16:e.deltaMode==2?innerHeight:1);if(!dy)return;
+   e.preventDefault();
+   move(r.contains(u)&&r.scrollHeight>r.clientHeight+1&&room(r,dy)?r:de,dy);
+ },{passive:false});}
 $('#res').addEventListener('click',e=>{const b=e.target.closest('[data-padd]');if(!b)return;e.stopPropagation();e.preventDefault();add(b.dataset.padd,1,b.closest('.prow').querySelector('img'))});
 $$('.pick .chips').forEach(g=>g.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;g.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c==b));g.style.setProperty('--i',[...g.children].indexOf(b));g.classList.add('sel');g.closest('.qi').classList.add('qok');ans[g.dataset.q]=b.dataset.v;pick()});
 function pick(){
