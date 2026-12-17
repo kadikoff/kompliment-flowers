@@ -358,8 +358,11 @@ $('#leadForm').onsubmit=e=>{
 $$('#faq .qa button').forEach(b=>b.onclick=()=>{const q=b.parentNode,on=q.classList.contains('on');$$('#faq .qa').forEach(x=>x.classList.remove('on'));if(!on)q.classList.add('on')});
 
 /* ---------- меню / шапка ---------- */
-$('#burger').onclick=()=>$('#nav').classList.toggle('open');
+$('#burger').onclick=()=>{navY=scrollY;$('#nav').classList.toggle('open')};
 $$('#nav a').forEach(a=>a.onclick=()=>$('#nav').classList.remove('open'));
+// меню на телефоне: закрывается тапом мимо него (тап не проваливается на страницу) и при прокрутке
+document.addEventListener('click',e=>{const nv=$('#nav');if(nv.classList.contains('open')&&!nv.contains(e.target)&&!e.target.closest('#burger')){nv.classList.remove('open');e.preventDefault();e.stopPropagation()}},true);
+let navY=0;addEventListener('scroll',()=>{const nv=$('#nav');if(!nv.classList.contains('open')){navY=scrollY;return}if(Math.abs(scrollY-navY)>40)nv.classList.remove('open')},{passive:true});
 
 /* ---------- искры, лепестки, сплит ---------- */
 const gft=$('#gft');gft.onclick=e=>{
@@ -404,5 +407,6 @@ addEventListener('resize',()=>{sizeHits();frame()});
 renderCart();sizeHits();frame();
 addEventListener('load',sizeHits);
 const start=()=>{$('#pre').classList.add('out');document.body.classList.add('ready');heroGo(0)};
-setTimeout(start,1100);
+// заставку снимаем, когда готовы шрифты (но не дольше 1,5 с сверху), чтобы текст не перескакивал
+setTimeout(()=>Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]).then(start),1100);
 })();

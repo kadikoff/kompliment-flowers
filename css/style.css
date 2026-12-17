@@ -176,6 +176,10 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 /* marquee */
 .mq{background:var(--wine);color:var(--cream);overflow:hidden;padding:20px 0;transform:rotate(-1.4deg);margin:10px -2vw 0;position:relative;z-index:2}
 .mq.b{background:var(--ink);transform:rotate(1deg);margin-top:-8px;z-index:1}
+/* без «ступенек» на телефонах: прозрачная рамка 2px, фон под неё не заходит — край ленты сглаживается.
+   Отступы скомпенсированы, цветные полосы стоят там же, где были */
+.mq{border-block:2px solid transparent;background-clip:padding-box;margin-top:8px}
+.mq.b{margin-top:-12px;margin-bottom:-2px}
 .mq .tr{display:flex;width:max-content;animation:mq 60s linear infinite}
 .mq.b .tr{animation-direction:reverse;animation-duration:70s}
 .mq span{font:italic 400 30px/1 var(--serif);padding:0 26px;white-space:nowrap;display:flex;align-items:center;gap:52px}
@@ -721,7 +725,15 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .co{display:none;padding:10px 0 20px}
 .co.on{display:block}
 .co h4,.coh{font:600 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--wine);margin:22px 0 12px}
-.co .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.co .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+/* поля не шире колонки: дата в Safari иначе держит свою ширину и вылезает вправо */
+.fld{min-width:0}
+.co .fld{overflow:hidden;border-radius:14px}
+.fld input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;display:block;text-align:left}
+.fld input[type=date]::-webkit-date-and-time-value{text-align:left}
+/* корзина и оформление листаются только вверх-вниз */
+.drawer .body{overflow-x:hidden}
+.drawer.full .body{touch-action:pan-y pinch-zoom}
 .co .fld{margin-bottom:10px}
 .co .fld input,.co .fld select,.co .fld textarea{background:#fff;border-color:rgba(42,12,19,.1)}
 .co .fld input:focus,.co .fld textarea:focus,.co .fld select:focus{border-color:var(--wine)}
@@ -849,9 +861,11 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .fin .box{padding:60px 22px;border-radius:30px}
   .cont{padding:90px 0 30px}
   .cont .grid{grid-template-columns:1fr;gap:40px}
-  .legal{grid-template-columns:1fr}
-  .legal .lk{grid-template-columns:1fr}
-  .modal{grid-template-columns:1fr;top:auto;bottom:0;left:0;width:100vw;max-height:92vh;border-radius:28px 28px 0 0;transform:translateY(100%);overflow:auto}
+  .legal{grid-template-columns:minmax(0,1fr)}
+  .legal .lk{grid-template-columns:minmax(0,1fr)}
+  .modal{display:block;top:auto;bottom:0;left:0;width:100vw;max-height:92vh;max-height:92dvh;border-radius:28px 28px 0 0;transform:translateY(100%);overflow:auto}
+  /* крестик всегда виден: прилипает к верху шторки при прокрутке, места в потоке не занимает */
+  .modal>.xbtn{position:sticky;top:12px;margin:12px 12px -58px auto}
   .modal.on{transform:none}
   .modal .ph{height:52vh}
   .modal .bd{padding:28px 22px 30px}
@@ -877,7 +891,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .tag-geo{gap:10px;font-size:11px;letter-spacing:.18em;white-space:nowrap}.tag-geo:before{width:26px}.tag-geo b{font-size:15px}
   .bar2 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4vw;padding:2px 4vw;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4vw,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 4vw,#000 calc(100% - 44px),transparent)}
   .sort{width:100%}.cat .top .side{align-items:stretch;width:100%}
-  .co .g2{grid-template-columns:1fr}
+  .co .g2{grid-template-columns:minmax(0,1fr)}
   .drawer .hd,.drawer .body,.drawer .ft{padding-left:20px;padding-right:20px}
   .drawer.full .hd,.drawer.full .body,.drawer.full .ft{padding-left:20px;padding-right:20px}.drawer.full .gp{margin-left:20px;margin-right:20px}
   .gp{margin:14px 20px 0}
