@@ -163,6 +163,10 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{background:var(--cream);color:var(--ink);font:400 16px/1.55 var(--sans);overflow-x:clip;font-variant-numeric:lining-nums}
 body.lock{overflow:hidden}
+html.lock{overflow:hidden;scrollbar-gutter:stable}
+.modal,.drawer,#cList,.res{overscroll-behavior:contain}
+@media (min-width:901px){.modal .bd{overscroll-behavior:contain}}
+.ov{touch-action:none;overscroll-behavior:contain}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -1609,7 +1613,7 @@ let upDrag=false;
 /* ---------- оверлеи ---------- */
 let coOpen=false;
 const ov=$('#ov'),dr=$('#drawer'),md=$('#modal');
-function lock(on){document.body.classList.toggle('lock',on);ov.classList.toggle('on',on)}
+function lock(on){document.body.classList.toggle('lock',on);document.documentElement.classList.toggle('lock',on);ov.classList.toggle('on',on)}
 function openCart(){$('#toast').classList.remove('on');closeModal(true);setCo(false);$('#done').classList.remove('on');$('#cList').style.display='';$('#dft').style.display='';$('#gp').style.display='';dr.classList.add('on');lock(true);renderCart()}
 // mFrom: откуда открыли карточку товара — если из корзины/оформления, при закрытии возвращаемся туда
 let mFrom=null;
