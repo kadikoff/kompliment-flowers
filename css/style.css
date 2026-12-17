@@ -950,5 +950,6 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .modal{overflow-x:hidden;background:var(--paper)}
   .modal .ph,.modal .bd{transform:translateX(var(--sx,0px));transition:transform .28s var(--ease)}
   .modal.drag .ph,.modal.drag .bd{transition:none}
+  .modal.drag{overflow-y:hidden}
   .modal .bd{touch-action:pan-y pinch-zoom}
 }

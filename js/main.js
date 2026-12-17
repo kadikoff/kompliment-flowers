@@ -239,8 +239,9 @@ ph.addEventListener('touchend',e=>{if(mob())return;const dx=e.changedTouches[0].
  const setX=(x,anim)=>{md.classList.toggle('drag',!anim);md.style.setProperty('--sx',x+'px')};
  bd.addEventListener('touchstart',e=>{if(!mob()||!mList||busy)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;ax=0},{passive:true});
  bd.addEventListener('touchmove',e=>{if(!mob()||!mList||busy)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
-   if(!ax){if(Math.abs(x)<10&&Math.abs(y)<10)return;ax=Math.abs(x)>Math.abs(y)*1.2?1:-1}
-   if(ax===1){dx=x;setX(dx,false)}},{passive:true});
+   // направление определяется по первым 8px и до конца жеста не меняется: либо вбок, либо прокрутка
+   if(!ax){if(Math.abs(x)<8&&Math.abs(y)<8)return;ax=Math.abs(x)>Math.abs(y)?1:-1}
+   if(ax===1){if(e.cancelable)e.preventDefault();dx=x;setX(dx,false)}},{passive:false});
  const end=()=>{if(ax!==1){ax=0;return}ax=0;const w=innerWidth;
    if(Math.abs(dx)<w*.22){setX(0,true);return}
    busy=true;const d=dx<0?1:-1;setX(-d*w,true);
