@@ -114,7 +114,7 @@ function renderCart(){
   $('#gpI').style.width=Math.min(100,s/GIFT*100)+'%';
   const rows=cart.map(c=>{const p=byId[c.id];return `<div class="ci"><img src="${p.img}" alt="" data-go="${p.id}"><div><h4 data-go="${p.id}">${p.name}</h4><div class="p">${fmt(p.price*c.q)}</div><div class="qs"><button data-dq="${p.id}" data-d="-1">−</button><span>${c.q}</span><button data-dq="${p.id}" data-d="1">+</button></div></div><button class="rm" data-rm="${p.id}" aria-label="Удалить"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div>`});
   undo.slice().sort((a,b)=>a.idx-b.idx).forEach(u=>rows.splice(Math.min(u.idx,rows.length),0,undoRow(u)));
-  $('#cList').innerHTML=rows.length?rows.join(''):`<div class="cempty"><b>Пока пусто</b>Выберите букет — а мы добавим к нему подарок</div>`;
+  $('#cItems').innerHTML=rows.length?rows.join(''):`<div class="cempty"><b>Пока пусто</b>Выберите букет — а мы добавим к нему подарок</div>`;
   // апселл: шары и недорогие дополнения, которых ещё нет в корзине
   const ups=[15,6,3,14,36,31].filter(id=>!cart.find(c=>c.id==id)).slice(0,4);
   $('#upsell').style.display=n&&!coOpen?'':'none';

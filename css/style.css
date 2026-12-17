@@ -666,6 +666,8 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .drawer:not(.full) .body:has(.done.on){display:block;overflow:auto}
 .drawer:not(.full) #cList{flex:1 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(42,12,19,.2) transparent;padding:0 16px;border-radius:22px;background:rgba(42,12,19,.035);box-shadow:inset 0 10px 16px -12px rgba(42,12,19,.35),inset 0 -10px 16px -12px rgba(42,12,19,.35),inset 0 0 0 1px rgba(42,12,19,.06)}
 .drawer:not(.full) #cList .ci:last-child{border-bottom:0}
+/* подарок — первая строка списка, прокручивается вместе с товарами */
+#cList .gp{margin:14px 0 4px}
 .drawer:not(.full) .upsell{flex:none}
 /* корзина и оформление: компактнее всё вокруг списка */
 .drawer .hd{padding-top:18px;padding-bottom:14px}
