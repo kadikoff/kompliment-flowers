@@ -303,7 +303,7 @@ $('#moreBtn').onclick=()=>{const before=shown;shown+=STEP;const L=list(),g=$('#g
 document.addEventListener('click',e=>{
   const cq=e.target.closest('[data-cq]');if(cq){e.preventDefault();const id=cq.dataset.cq;if(+cq.dataset.d>0){add(id,1)}else{const c=cart.find(c=>c.id==id);if(c){c.q--;if(c.q<1)cart=cart.filter(x=>x!==c);save();renderCart();markCards();bump()}}return}
   const a=e.target.closest('[data-add]');if(a){e.preventDefault();add(a.dataset.add,1,a.closest('.card').querySelector('.ph img'));return}
-  const o=e.target.closest('[data-open]');if(o){openModal(o.dataset.open,o.closest('#grid')?list().map(p=>String(p.id)):(()=>{const box=o.closest('.res');return box?[...new Set([...box.querySelectorAll('[data-open]')].map(x=>x.dataset.open))]:null})());const sl=o.querySelector('.sl'),ci=sl?Math.round(sl.scrollLeft/sl.clientWidth):0;if(ci>0)setPhoto(ci);return}
+  const o=e.target.closest('[data-open]');if(o){openModal(o.dataset.open,o.closest('#grid')?list().map(p=>String(p.id)):(()=>{const box=o.closest('.res,.hits');return box?[...new Set([...box.querySelectorAll('[data-open]')].map(x=>x.dataset.open))]:null})());const sl=o.querySelector('.sl'),ci=sl?Math.round(sl.scrollLeft/sl.clientWidth):0;if(ci>0)setPhoto(ci);return}
 });
 renderGrid(false);
 // фото в карточках каталога: наведение по зонам (ПК) и свайп (телефон)
@@ -315,7 +315,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.card .ca');if(!
 {let s0=null,sx=0,sy=0,i0=0;const idx=s=>Math.round(s.scrollLeft/Math.max(1,s.clientWidth));
 document.addEventListener('touchstart',e=>{s0=e.target.closest('.sl,#mstrip');if(!s0)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;i0=idx(s0)},{passive:true});
 document.addEventListener('touchend',e=>{const s=s0;s0=null;if(!s)return;const n=s.children.length;if(n<2)return;
-  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3)return;
+  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  // в лентах (хиты, подбор) фото листаем сами: лента не перехватывает жест, одно касание — одно фото
+  if(s.closest('.track,.top3')){if(Math.abs(dx)<25||Math.abs(dx)<Math.abs(dy)*1.2)return;const k=(i0+(dx<0?1:-1)+n)%n;s.scrollTo({left:k*s.clientWidth,behavior:'smooth'});return}
+  if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3)return;
   const j=dx<0&&i0==n-1?0:dx>0&&i0==0?n-1:null;if(j==null)return;
   setTimeout(()=>{if(idx(s)==i0)s.scrollTo({left:j*s.clientWidth,behavior:'smooth'})},80)},{passive:true});}
 
