@@ -306,66 +306,82 @@ document.addEventListener('click',e=>{
 });
 renderGrid(false);
 // ===== Листалка фото — одна на весь сайт: каталог, хиты, подбор, открытая карточка =====
-// Устроена как в больших соцсетях (Instagram, Swiper, Embla), а не на прокрутке браузера:
-//  • фото двигаются transform'ом точно за пальцем, 1:1, без «щелчков» scroll-snap;
-//  • отпустил — фото продолжают ехать с той же скоростью, с какой их вёл палец, и плавно тормозят (кривая Эрмита):
-//    нет ни рывка в момент отпускания, ни «прыжка» от малейшего касания;
-//  • листают: протянул ~80 px (на маленьком фото — 40% ширины) или смахнул быстро;
-//  • круг без копий и перемоток: каждое фото само встаёт ближе к текущему (слева или справа),
-//    поэтому «последнее → первое» — ровно такой же шаг, как между соседними;
-//  • палец ловит фото на ходу: можно листать быстро, свайп за свайпом.
+// Устроена как Swiper / Instagram, а не на прокрутке браузера:
+//  • пока палец на фото — фото идёт за ним 1:1 с первого касания;
+//  • отпустил — фото доезжает CSS-переходом (его ведёт видеокарта, поэтому он не дёргается, даже если телефон занят),
+//    а кривая подобрана так, что фото стартует с той же скоростью, с какой его вёл палец, и мягко тормозит;
+//  • листает: короткое смахивание (быстрее 0,3 с), бросок, или протянул ~80 px (на маленьком фото — 40% ширины);
+//  • круг без копий: каждое фото встаёт ближе к текущему, «последнее → первое» — обычный шаг;
+//  • палец ловит фото на ходу — можно листать свайп за свайпом;
+//  • все фото карточки грузятся заранее, когда она подъезжает к экрану, — пустых кадров нет.
 const PG=(()=>{
- const S=new WeakMap(),st=s=>{let o=S.get(s);if(!o){o={p:0,to:0,raf:0,i:0};S.set(s,o)}return o};
- const mod=(a,k)=>(a%k+k)%k;
- const idx=s=>{const k=s.children.length;return k?mod(Math.round(st(s).p),k):0};
- const dots=(s,i)=>{if(s.id=='mstrip'){mPh=i;$$('#mdots i').forEach((d,j)=>d.classList.toggle('on',j==i))}
+ const S=new WeakMap(),st=s=>{let o=S.get(s);if(!o){o={p:0,to:0,mv:0,tm:0,i:0};S.set(s,o)}return o};
+ const mod=(a,k)=>(a%k+k)%k,wrap=(d,k)=>d-Math.round(d/k)*k;
+ const idx=s=>{const k=s.children.length;return k?mod(Math.round(st(s).to),k):0};
+ const dots=(s,i)=>{const o=st(s);if(i===o.i)return;o.i=i;if(s.id=='mstrip'){mPh=i;$$('#mdots i').forEach((d,j)=>d.classList.toggle('on',j==i))}
    else s.parentNode.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j==i))};
- const paint=s=>{const o=st(s),k=s.children.length;
-   [...s.children].forEach((c,i)=>{let d=i-o.p;d-=Math.round(d/k)*k;c.style.transform=`translate3d(${(d-i)*100}%,0,0)`});
-   const i=idx(s);if(i!==o.i){o.i=i;dots(s,i)}};
- const stop=o=>{cancelAnimationFrame(o.raf);o.raf=0};
- // v — скорость пальца в «фото за мс»; D — длительность. Кривая стартует со скоростью пальца и приходит к цели со скоростью 0
- const anim=(s,to,v=0,D)=>{const o=st(s);stop(o);o.to=to;const from=o.p,dist=to-from,k=s.children.length;
-   const done=()=>{o.raf=0;o.p=o.to=mod(to,k);paint(s)};
-   if(Math.abs(dist)<.001){done();return}
-   if(!D)D=v*dist>0?Math.max(200,Math.min(450,3*Math.abs(dist)/Math.abs(v))):Math.max(260,Math.min(400,220+Math.abs(dist)*160));
-   const m=Math.max(-1,Math.min(3,v*D/dist)),t0=performance.now();
-   const f=()=>{const t=Math.max(0,Math.min(1,(performance.now()-t0)/D)),u=(t*t*t-2*t*t+t)*m+(3*t*t-2*t*t*t);o.p=from+dist*u;paint(s);
-     if(t<1)o.raf=requestAnimationFrame(f);else done()};
-   o.raf=requestAnimationFrame(f)};
- const go=(s,d)=>{const o=st(s);anim(s,(o.raf?o.to:Math.round(o.p))+d,0,420)};
- const set=(s,i)=>{const o=st(s);stop(o);o.p=o.to=i;paint(s)};
- const reset=s=>{const o=S.get(s);if(o)stop(o);S.delete(s)};
+ const put=(c,x,tr)=>{c.style.transition=tr;c.style.transform=`translateX(${x*100}%)`};
+ const place=(s,p)=>{const k=s.children.length;[...s.children].forEach((c,i)=>put(c,wrap(i-p,k)-i,'none'))};
+ // где фото сейчас на самом деле (если едет — берём положение прямо с экрана)
+ const now=s=>{const o=st(s);if(!o.mv)return o.p;const c=s.children[0],w=c.offsetWidth||1;
+   const k=s.children.length,r=-new DOMMatrix(getComputedStyle(c).transform).m41/w;   // у фото 0 сдвиг = −p (с точностью до круга)
+   return r+Math.round((o.to-r)/k)*k};
+ const busy=(s,on)=>{const o=st(s);clearTimeout(o.tm);o.tm=0;o.mv=on;s.classList.toggle('mv',!!on)};
+ const hold=s=>{const o=st(s);if(o.mv){o.p=now(s);busy(s,0)}place(s,o.p)};   // остановить на месте
+ // поехать к фото `to`; v — скорость пальца (фото/мс), D — длительность
+ const anim=(s,to,v=0,D)=>{const o=st(s),k=s.children.length;const from=o.mv?now(s):o.p,dist=to-from;
+   if(!D)D=v*dist>0?Math.max(220,Math.min(480,3*Math.abs(dist)/Math.abs(v))):Math.max(260,Math.min(420,240+Math.abs(dist)*160));
+   const m=Math.abs(dist)<1e-3?0:Math.max(-1,Math.min(3,v*D/dist));
+   const c0=from+dist/2;
+   // старт: каждое фото там, где оно на экране сейчас; финиш: сдвиг ровно на dist. Невидимые фото ставим по ходу движения
+   const pos=[...s.children].map((c,i)=>{const w0=wrap(i-from,k);const ds=Math.abs(w0)<1?w0:wrap(i-c0,k)+dist/2;return [ds,ds-dist]});
+   [...s.children].forEach((c,i)=>put(c,pos[i][0]-i,'none'));s.offsetWidth;   // зафиксировали старт
+   busy(s,1);o.p=o.to=to;dots(s,mod(to,k));
+   const ease=`cubic-bezier(.333,${(m/3).toFixed(3)},.667,1)`;     // кривая Эрмита: стартовая скорость = скорость пальца, в конце — 0
+   [...s.children].forEach((c,i)=>put(c,pos[i][1]-i,`transform ${Math.round(D)}ms ${ease}`));
+   o.tm=setTimeout(()=>{o.p=o.to=mod(to,k);busy(s,0);place(s,o.p)},D+60)};
+ const go=(s,d)=>{const o=st(s);anim(s,Math.round(o.to)+d,0,420)};
+ const set=(s,i)=>{const o=st(s);busy(s,0);o.p=o.to=i;place(s,i);dots(s,mod(i,s.children.length||1))};
+ const reset=s=>{const o=S.get(s);if(o)clearTimeout(o.tm);S.delete(s);s.classList.remove('mv')};
+
+ // все фото карточки — заранее, пока она подъезжает к экрану (иначе соседнее фото «за краем» не загружается)
+ const eager=s=>{if(s._eg)return;s._eg=1;s.querySelectorAll('img[loading="lazy"]').forEach(i=>{i.loading='eager'})};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){eager(e.target);io.unobserve(e.target)}}),{rootMargin:'400px 600px'});
+ const watch=r=>r.querySelectorAll&&r.querySelectorAll('.card .sl').forEach(s=>{if(!s._io){s._io=1;io.observe(s)}});
+ watch(document);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1){if(n.matches('.card .sl'))io.observe(n);watch(n)}}))).observe(document.body,{childList:true,subtree:true});
 
  // палец
- let g=null,noClick=0;
+ let g=null,noClick=0,raf=0;
+ const draw=()=>{raf=0;if(g&&g.ax==1){place(g.s,g.o.p);const k=g.s.children.length;dots(g.s,mod(Math.round(g.o.p),k))}};
  document.addEventListener('touchstart',e=>{g=null;if(e.touches.length>1)return;const s=e.target.closest('.card .sl,#mstrip');if(!s||s.children.length<2)return;
-   const o=st(s),t=e.touches[0],was=!!o.raf;if(was)noClick=performance.now()+600;   // коснулся фото на ходу — это не «нажатие на карточку»
-   g={s,o,x:t.clientX,y:t.clientY,p0:o.p,b:was?o.to:o.p,ax:0,dx:0,h:[],w:s.clientWidth||1,was}},{passive:true});
+   eager(s);const o=st(s),t=e.touches[0];if(o.mv)noClick=performance.now()+600;   // коснулся фото на ходу — это не «нажатие на карточку»
+   g={s,o,x:t.clientX,y:t.clientY,t:performance.now(),b:o.to,ax:0,dx:0,h:[],w:s.clientWidth||1}},{passive:true});
  document.addEventListener('touchmove',e=>{if(!g)return;if(e.touches.length>1){if(g.ax==1)anim(g.s,Math.round(g.o.p));g=null;return}
-   const t=e.touches[0];let x=t.clientX-g.x;const y=t.clientY-g.y;
-   if(!g.ax){if(Math.abs(x)<8&&Math.abs(y)<8)return;
+   const t=e.touches[0],x=t.clientX-g.x,y=t.clientY-g.y;
+   if(!g.ax){if(Math.abs(x)<7&&Math.abs(y)<7)return;
      g.ax=Math.abs(x)>Math.abs(y)?1:-1;
-     if(g.ax<0){g=null;return}   // жест вверх-вниз — это прокрутка страницы, фото не трогаем (если ехало — доезжает)
-     stop(g.o);g.p0=g.o.p;g.x=t.clientX;x=0}   // палец поймал фото там, где оно сейчас; отсчёт — с этого момента, без скачка
+     if(g.ax<0){g=null;return}   // вверх-вниз — это прокрутка страницы; если фото ехало — доезжает
+     hold(g.s);g.p0=g.o.p;g.s.classList.add('mv');g.t=performance.now()}   // поймали фото там, где оно сейчас
    if(e.cancelable)e.preventDefault();
-   const now=performance.now();g.h.push([now,t.clientX]);while(g.h.length>2&&now-g.h[0][0]>100)g.h.shift();
-   g.dx=x;g.o.p=g.p0-x/g.w;paint(g.s)},{passive:false});
- const end=()=>{const q=g;g=null;if(!q)return;
-   if(q.ax!==1)return;   // просто касание: фото, если ехало, спокойно доезжает
+   const tt=performance.now();g.h.push([tt,t.clientX]);while(g.h.length>2&&tt-g.h[0][0]>100)g.h.shift();
+   g.dx=x;g.o.p=g.p0-x/g.w;if(!raf)raf=requestAnimationFrame(draw)},{passive:false});
+ const end=()=>{const q=g;g=null;if(!q)return;if(q.ax!==1)return;   // просто касание: фото, если ехало, спокойно доезжает
+   if(raf){cancelAnimationFrame(raf);raf=0}
    noClick=performance.now()+400;
-   const h0=q.h[0],h1=q.h[q.h.length-1];let vel=h0&&h1[0]>h0[0]?(h1[1]-h0[1])/(h1[0]-h0[0]):0;   // px/мс за последние ~100 мс
-   if(!h1||performance.now()-h1[0]>90)vel=0;                                                     // палец замер перед отпусканием — броска нет
-   const p=q.o.p,dx=q.dx,thr=Math.min(80,q.w*.4),flick=Math.abs(vel)>.3&&Math.abs(dx)>15&&Math.sign(vel)==Math.sign(dx);
+   const tt=performance.now(),h0=q.h[0],h1=q.h[q.h.length-1];
+   let vel=h0&&h1[0]>h0[0]?(h1[1]-h0[1])/(h1[0]-h0[0]):0;if(!h1||tt-h1[0]>90)vel=0;   // px/мс за последние ~100 мс; замер пальца — броска нет
+   const p=q.o.p,dx=q.dx,ad=Math.abs(dx),dir=Math.sign(dx),back=vel*dir<-.1;          // back — в конце палец пошёл обратно
+   const short=tt-q.t<300&&ad>10&&!back,flick=Math.abs(vel)>.25&&ad>10&&Math.sign(vel)==dir;
    let to=Math.round(p);
-   if(flick||Math.abs(dx)>thr){const nx=dx<0;to=nx?Math.ceil(p):Math.floor(p);
-     if(q.was&&flick){if(nx&&q.b>q.p0)to=Math.max(to,q.b+1);if(!nx&&q.b<q.p0)to=Math.min(to,q.b-1)}}   // быстрые свайпы подряд — фото за фото
+   if((short||flick||ad>Math.min(80,q.w*.4))&&!back){to=dx<0?Math.ceil(p):Math.floor(p);
+     if(to===Math.round(q.p0))to-=dir;                                                   // хотя бы на одно фото
+     if(q.b!==q.p0&&(short||flick)){if(dx<0&&q.b>q.p0)to=Math.max(to,q.b+1);if(dx>0&&q.b<q.p0)to=Math.min(to,q.b-1)}}   // свайпы подряд — фото за фото
    anim(q.s,to,-vel/q.w)};
  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
  document.addEventListener('click',e=>{if(performance.now()<noClick&&e.target.closest('.card .ph,#mstrip')){e.preventDefault();e.stopImmediatePropagation()}},true);
  // ПК: стрелки на карточке
  document.addEventListener('click',e=>{const b=e.target.closest('.card .ca');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
-   const s=b.parentNode.querySelector('.sl');if(s&&s.children.length>1)go(s,b.classList.contains('n')?1:-1)},true);
+   const s=b.parentNode.querySelector('.sl');if(s&&s.children.length>1){eager(s);go(s,b.classList.contains('n')?1:-1)}},true);
  return {idx,go,set,reset};
 })();
 
