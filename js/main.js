@@ -262,6 +262,27 @@ ph.addEventListener('touchend',e=>{if(mob())return;const dx=e.changedTouches[0].
    if(Math.abs(dx)<innerWidth*.22){setX(0,true);return}
    slide(dx<0?1:-1)};
  bd.addEventListener('touchend',end);bd.addEventListener('touchcancel',()=>{ax=0;setX(0,true)});}
+// телефон: открытую карточку можно смахнуть вниз — она едет за пальцем, фон светлеет; отпустил ниже порога или смахнул — закрылась.
+// Тянуть можно, только когда карточка прокручена до самого верха; первые 7 px решают: вниз — закрытие, вбок — листание фото/букетов.
+{let y0=0,x0=0,mode=0,dy=0,h=[];const L=()=>[md,...$$('.mpeek')];
+ const setY=(y,anim)=>{L().forEach(e=>{e.classList.toggle('drag',!anim);e.style.setProperty('--sy',y+'px')});
+   ov.style.transition=anim?'':'none';ov.style.opacity=anim?'':String(1-Math.min(1,y/(innerHeight*.7))*.85)};
+ md.addEventListener('touchstart',e=>{mode=0;if(!mob()||!md.classList.contains('on')||e.touches.length>1)return;
+   y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;h=[];mode=md.scrollTop<=0?1:-1},{passive:true});
+ md.addEventListener('touchmove',e=>{if(mode<1)return;const t=e.touches[0],y=t.clientY-y0,x=t.clientX-x0;
+   if(mode==1){if(y<0||md.scrollTop>0){mode=-1;return}
+     if(e.cancelable)e.preventDefault();                       // у верхнего края вниз — не даём странице «пружинить»
+     if(Math.max(Math.abs(x),Math.abs(y))<7)return;mode=y>Math.abs(x)?2:-1;if(mode<0)return}
+   if(e.cancelable)e.preventDefault();
+   const now=performance.now();h.push([now,y]);while(h.length>2&&now-h[0][0]>100)h.shift();
+   dy=Math.max(0,y);setY(dy,false)},{passive:false});
+ const end=()=>{if(mode!==2){mode=0;return}mode=0;const h0=h[0],h1=h[h.length-1];
+   let v=h0&&h1[0]>h0[0]?(h1[1]-h0[1])/(h1[0]-h0[0]):0;if(!h1||performance.now()-h1[0]>90)v=0;
+   if(dy>Math.min(140,innerHeight*.18)||(v>.45&&dy>20)){
+     $$('.mpeek').forEach(e=>{e.classList.remove('drag');e.style.setProperty('--sy',innerHeight+'px')});
+     md.classList.remove('drag');ov.style.transition='';ov.style.opacity='';closeAll();md.style.setProperty('--sy','0px')}
+   else setY(0,true)};
+ md.addEventListener('touchend',end);md.addEventListener('touchcancel',end);}
 function syncModal(){if(mId==null)return;const c=cart.find(c=>c.id==mId);$('#m-buy').classList.toggle('in',!!c);if(c)$('#m-cnt').textContent=`${c.q} шт`}
 $('#m-add').onclick=()=>add(mId,1,$('#m-img'));
 $('#m-inc').onclick=()=>add(mId,1);
@@ -350,11 +371,25 @@ const PG=(()=>{
  const watch=r=>r.querySelectorAll&&r.querySelectorAll('.card .sl').forEach(s=>{if(!s._io){s._io=1;io.observe(s)}});
  watch(document);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1){if(n.matches('.card .sl'))io.observe(n);watch(n)}}))).observe(document.body,{childList:true,subtree:true});
 
+ // Хиты и подбор на телефоне — ленты карточек на обычной прокрутке. Пока лента докатывается после свайпа, iPhone отдаёт
+ // новое касание ей, и фото не листаются. Поэтому: палец лёг на фото, а лента ещё едет — мягко ставим ленту на эту
+ // карточку и отключаем у неё прокрутку до конца касания; жест целиком достаётся фото.
+ const lanes='.track,.top3';let grabbed=null;
+ document.addEventListener('scroll',e=>{const t=e.target;if(t.matches&&t.matches(lanes))t._st=performance.now()},{capture:true,passive:true});
+ const grab=(sc,s)=>{const it=s.closest('.track>.hc,.top3>.card');if(!it)return;clearTimeout(sc._gt);grabbed=sc;
+   const x=sc.scrollLeft;sc.style.overflowX='hidden';sc.style.scrollSnapType='none';sc.scrollLeft=x;   // гасим инерцию
+   const sr=sc.getBoundingClientRect(),cr=it.getBoundingClientRect(),pad=parseFloat(getComputedStyle(sc).scrollPaddingLeft)||0;
+   const dl=getComputedStyle(it).scrollSnapAlign.includes('center')?cr.left+cr.width/2-(sr.left+sr.width/2):cr.left-(sr.left+pad);
+   if(Math.abs(dl)>.5)sc.scrollTo({left:x+dl,behavior:'smooth'})};
+ const release=()=>{const sc=grabbed;grabbed=null;if(!sc)return;clearTimeout(sc._gt);
+   sc._gt=setTimeout(()=>{sc.style.overflowX='';sc.style.scrollSnapType=''},450)};
+ document.addEventListener('touchend',release,{passive:true});document.addEventListener('touchcancel',release,{passive:true});
+
  // палец
  let g=null,noClick=0,raf=0;
  const draw=()=>{raf=0;if(g&&g.ax==1){place(g.s,g.o.p);const k=g.s.children.length;dots(g.s,mod(Math.round(g.o.p),k))}};
  document.addEventListener('touchstart',e=>{g=null;if(e.touches.length>1)return;const s=e.target.closest('.card .sl,#mstrip');if(!s||s.children.length<2)return;
-   eager(s);const o=st(s),t=e.touches[0];if(o.mv)noClick=performance.now()+600;   // коснулся фото на ходу — это не «нажатие на карточку»
+   eager(s);{const sc=mob()&&s.closest(lanes);if(sc&&performance.now()-(sc._st||0)<150)grab(sc,s)}const o=st(s),t=e.touches[0];if(o.mv)noClick=performance.now()+600;   // коснулся фото на ходу — это не «нажатие на карточку»
    g={s,o,x:t.clientX,y:t.clientY,t:performance.now(),b:o.to,ax:0,dx:0,h:[],w:s.clientWidth||1}},{passive:true});
  document.addEventListener('touchmove',e=>{if(!g)return;if(e.touches.length>1){if(g.ax==1)anim(g.s,Math.round(g.o.p));g=null;return}
    const t=e.touches[0],x=t.clientX-g.x,y=t.clientY-g.y;

@@ -987,12 +987,12 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .modal.drag{transition:none!important}
   /* соседние букеты — копии карточки за краями экрана */
   .modal.mpeek{display:block;z-index:94;overflow:hidden;cursor:pointer}
-  .modal.mpeek.r{transform:translateX(calc(var(--sx,0px) + 100vw - 36px))}
-  .modal.mpeek.l{transform:translateX(calc(var(--sx,0px) - 100vw + 36px))}
-  .modal.mpeek.r2{transform:translateX(calc(var(--sx,0px) + 200vw - 72px))}
-  .modal.mpeek.l2{transform:translateX(calc(var(--sx,0px) - 200vw + 72px))}
+  .modal.mpeek.r{transform:translate(calc(var(--sx,0px) + 100vw - 36px),var(--sy,0px))}
+  .modal.mpeek.l{transform:translate(calc(var(--sx,0px) - 100vw + 36px),var(--sy,0px))}
+  .modal.mpeek.r2{transform:translate(calc(var(--sx,0px) + 200vw - 72px),var(--sy,0px))}
+  .modal.mpeek.l2{transform:translate(calc(var(--sx,0px) - 200vw + 72px),var(--sy,0px))}
   #modal:not(.on)~.mpeek{opacity:0;pointer-events:none}
-  .modal.on{transform:translateX(var(--sx,0px));transition:transform .34s var(--ease),opacity .4s}
+  .modal.on{transform:translate(var(--sx,0px),var(--sy,0px));transition:transform .34s var(--ease),opacity .4s}
   .modal.drag{overflow-y:hidden}
   .modal .bd{touch-action:pan-y pinch-zoom}
 }
