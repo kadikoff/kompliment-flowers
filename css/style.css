@@ -415,9 +415,8 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .card .ph img{width:100%;height:100%;object-fit:cover}
 .card .sl{transition:transform 1s var(--ease)}
 @media (hover:hover){.card:hover .sl{transform:scale(1.035)}}
-.card .sl{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.card .sl::-webkit-scrollbar{display:none}
-.card .sl img{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.card .sl{display:flex;width:100%;height:100%;overflow:hidden}
+.card .sl img{flex:0 0 100%;backface-visibility:hidden}
 /* индикатор фото — как в открытой карточке: молочная плашка, активная точка винная */
 .card .dots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:7px 10px;border-radius:99px;background:rgba(251,247,242,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;transition:bottom .5s var(--ease)}
 .card .dots i{width:6px;height:6px;border-radius:3px;background:rgba(42,12,19,.25);transition:width .35s var(--ease),background .3s}
@@ -440,7 +439,6 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .modal .pv:has(.mnav:hover) .pca.n{transform:translateX(64px)}
 .modal .ph.one .pca{display:none}
 @media (hover:none) and (pointer:coarse){.modal .pca{display:none}}
-@media (hover:hover){.card .sl{overflow-x:hidden}}
 .card .bdg{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;z-index:2}
 .card .bdg span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:#fff;color:var(--ink)}
 .card .bdg .s{background:var(--wine);color:#fff}
@@ -973,9 +971,8 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   /* фото всегда на всю ширину; высота 4:5 от ширины, но не выше 70% экрана (без aspect-ratio: Safari иначе сужает фото и справа остаётся пустая полоса) */
   .modal .ph .pv{width:100%;height:125vw;max-height:70vh;max-height:70dvh;min-height:0;border-radius:0!important}
   :is(#m-img,.m-img){display:none}
-  .mstrip{display:flex;position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-  .mstrip::-webkit-scrollbar{display:none}
-  .mstrip img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always}
+  .mstrip{display:flex;position:absolute;inset:0;overflow:hidden}
+  .mstrip img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;backface-visibility:hidden}
   .mdots{display:flex;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);gap:6px;padding:7px 10px;border-radius:99px;background:rgba(251,247,242,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   .mdots:empty{display:none}
   .mdots i{width:6px;height:6px;border-radius:3px;background:rgba(42,12,19,.25);transition:width .3s var(--ease),background .3s}
