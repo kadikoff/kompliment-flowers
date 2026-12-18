@@ -319,12 +319,28 @@ let lx=0,ly=0;document.addEventListener('touchmove',e=>{if(s0){lx=e.touches[0].c
 const fin=(e,cx,cy)=>{const s=s0;s0=null;if(!s)return;const n=s.children.length;if(n<2)return;
   const dx=cx-sx,dy=cy-sy;
   // в лентах (хиты, подбор) фото листаем сами: лента не перехватывает жест, одно касание — одно фото
-  if(s.closest('.track,.top3')){if(Math.abs(dx)<25||Math.abs(dx)<Math.abs(dy)*1.2)return;const k=(i0+(dx<0?1:-1)+n)%n;s.scrollTo({left:k*s.clientWidth,behavior:'smooth'});return}
+  if(s.closest('.card'))return; // в карточках своё листание — ниже
   if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3)return;
   const j=dx<0&&i0==n-1?0:dx>0&&i0==0?n-1:null;if(j==null)return;
   setTimeout(()=>{if(idx(s)==i0)s.scrollTo({left:j*s.clientWidth,behavior:'smooth'})},80)};
 document.addEventListener('touchend',e=>fin(e,e.changedTouches[0].clientX,e.changedTouches[0].clientY),{passive:true});
 document.addEventListener('touchcancel',e=>fin(e,lx,ly),{passive:true});}
+
+// карточки (каталог, хиты, подбор): фото едет за пальцем, как в открытой карточке; отпустил — доезжает до соседнего (по кругу)
+{let s=null,sx=0,sy=0,x0=0,ax=0,t0=0,dx=0;
+ document.addEventListener('touchstart',e=>{const q=e.target.closest('.card .sl');s=q&&q.children.length>1?q:null;if(!s)return;
+   sx=e.touches[0].clientX;sy=e.touches[0].clientY;x0=s.scrollLeft;ax=0;dx=0;t0=Date.now()},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!s)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
+   if(!ax){if(Math.abs(x)<6&&Math.abs(y)<6)return;ax=Math.abs(x)>Math.abs(y)?1:-1;
+     if(ax===1){s.style.scrollSnapType='none';s.style.scrollBehavior='auto';s.style.transition='none'}}
+   if(ax!==1)return;if(e.cancelable)e.preventDefault();dx=x;
+   const max=s.scrollWidth-s.clientWidth,want=x0-x;s.scrollLeft=Math.max(0,Math.min(max,want));
+   const over=want<0?-want:want>max?max-want:0;s.style.transform=over?`translateX(${over*.35}px)`:''},{passive:false});
+ const end=()=>{const q=s;s=null;if(!q||ax!==1)return;const w=q.clientWidth,n=q.children.length,i0=Math.round(x0/w),v=dx/Math.max(1,Date.now()-t0);
+   const k=Math.abs(dx)>w*.18||Math.abs(v)>.4?(i0+(dx<0?1:-1)+n)%n:i0;
+   q.style.transition='transform .35s var(--ease)';q.style.transform='';q.scrollTo({left:k*w,behavior:'smooth'});
+   setTimeout(()=>{q.style.scrollSnapType='';q.style.scrollBehavior='';q.style.transition=''},500)};
+ document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});}
 
 /* ---------- хиты ---------- */
 $$('.hc.hcat[data-cat]').forEach(w=>{const p=P.find(p=>p.id==w.dataset.cat);if(p)w.innerHTML=card(p)});

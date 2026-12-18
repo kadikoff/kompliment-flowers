@@ -264,7 +264,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .hits .bar i{position:absolute;inset:0;background:var(--wine);transform-origin:left;transform:scaleX(0)}
 .track{display:flex;gap:26px;padding-left:4vw;will-change:transform}
 .hc{flex:none;width:min(440px,78vw);height:clamp(360px,calc(100vh - 400px),560px);border-radius:30px;position:relative;overflow:hidden;padding:28px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);transition:transform .6s var(--ease)}
-.hc:hover{transform:translateY(-8px)}
+@media (hover:hover){.hc:hover{transform:translateY(-8px)}}
 .hc[data-id]{background:var(--bg);isolation:isolate}
 .hc[data-id]:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(58% 46% at 50% 42%,rgba(255,255,255,.62),rgba(255,255,255,.28) 45%,rgba(255,255,255,0) 100%)}
 .hc[data-id]:after{content:"";position:absolute;left:22%;right:22%;top:72%;height:8%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(42,12,19,.22),rgba(42,12,19,0));transition:transform .8s var(--ease)}
@@ -414,7 +414,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .card .ph{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;background:var(--blush);cursor:pointer}
 .card .ph img{width:100%;height:100%;object-fit:cover}
 .card .sl{transition:transform 1s var(--ease)}
-.card:hover .sl{transform:scale(1.035)}
+@media (hover:hover){.card:hover .sl{transform:scale(1.035)}}
 .card .sl{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .card .sl::-webkit-scrollbar{display:none}
 .card .sl img{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
@@ -427,6 +427,8 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .card .ph:hover .ca{opacity:1;transform:none}
 .card .ca:hover{background:var(--ink);color:#fff}
 @media (hover:none){.card .ca{display:none}}
+/* телефон/планшет: фото в карточках листает скрипт — едет за пальцем; браузер по горизонтали их не крутит, страница не перехватывает */
+@media (hover:none){.card .ph,.card .sl,.card .sl img{touch-action:pan-y pinch-zoom}}
 .modal .pca{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:rgba(251,247,242,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);display:grid;place-items:center;box-shadow:0 10px 24px -12px rgba(42,12,19,.55);opacity:0;z-index:2;transition:transform .45s var(--ease),opacity .35s,background .3s,color .3s}
 .modal .pca.p{left:16px;transform:translateX(-64px)}
 .modal .pca.n{right:16px;transform:translateX(64px)}
@@ -891,7 +893,6 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .top3::-webkit-scrollbar,.rlist::-webkit-scrollbar{display:none}
   .top3 .card{flex:0 0 72%;scroll-snap-align:start}
   /* ленты карточек (подбор, хиты): по фото — листаем фото (сами, в JS), по тексту — карточки, ровно по одной */
-  .top3 .card .ph,.track .card .ph,.top3 .card .sl,.track .card .sl,.top3 .card .sl img,.track .card .sl img{touch-action:pan-y pinch-zoom}
   .top3 .card,.track>.hc{scroll-snap-stop:always}
   .rmore{margin-top:22px}
   .rmh{margin-bottom:12px}
