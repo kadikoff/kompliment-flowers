@@ -52,9 +52,10 @@ html:not(.js) .fade,html:not(.js) .rv,html:not(.js) .arch,html:not(.js) .arch-o,
 html:not(.js) .h1 .ln>span{transform:none!important}
 html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .pre.out{clip-path:inset(0 0 100% 0)}
-.pre b{font:italic 400 clamp(46px,8vw,110px)/1 var(--serif);display:flex;overflow:hidden}
-.pre b span{display:inline-block;transform:translateY(110%);animation:up .8s var(--ease) forwards}
-@keyframes up{to{transform:none}}
+.pre svg{width:clamp(240px,42vw,520px);height:auto;display:block}
+.pre .em,.pre .wm{opacity:0;transform:translateY(24px);animation:up .9s var(--ease) forwards}
+.pre .wm{animation-delay:.18s}
+@keyframes up{to{opacity:1;transform:none}}
 
 /* notice */
 .notice{background:var(--deep);color:#F3DCD8;font-size:13px;text-align:center;padding:9px 48px;position:relative;z-index:61}
@@ -585,7 +586,8 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .legal .lk{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px}
 .legal .lk a{border-bottom:1px solid transparent;transition:.3s;width:max-content;max-width:100%}
 .legal .lk a:hover{color:#fff;border-color:currentColor}
-.giant{font:italic 400 15.4vw/.9 var(--serif);color:rgba(255,255,255,.06);text-align:center;margin-top:60px;letter-spacing:-.04em;user-select:none;white-space:nowrap}
+.giant{color:rgba(255,255,255,.06);margin-top:60px;user-select:none}
+.giant svg{display:block;width:100%;height:auto}
 
 /* overlays */
 .modal.mpeek{display:none}
