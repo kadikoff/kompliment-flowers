@@ -891,7 +891,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .top3::-webkit-scrollbar,.rlist::-webkit-scrollbar{display:none}
   .top3 .card{flex:0 0 72%;scroll-snap-align:start}
   /* ленты карточек (подбор, хиты): по фото — листаем фото (сами, в JS), по тексту — карточки, ровно по одной */
-  .top3 .card .ph,.track .card .ph{touch-action:pan-y pinch-zoom}
+  .top3 .card .ph,.track .card .ph,.top3 .card .sl,.track .card .sl,.top3 .card .sl img,.track .card .sl img{touch-action:pan-y pinch-zoom}
   .top3 .card,.track>.hc{scroll-snap-stop:always}
   .rmore{margin-top:22px}
   .rmh{margin-bottom:12px}

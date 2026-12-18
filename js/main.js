@@ -313,14 +313,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('.card .ca');if(!
 
 // листание фото пальцем по кругу: с последней — на первую, с первой — на последнюю (карточки и модалка)
 {let s0=null,sx=0,sy=0,i0=0;const idx=s=>Math.round(s.scrollLeft/Math.max(1,s.clientWidth));
-document.addEventListener('touchstart',e=>{s0=e.target.closest('.sl,#mstrip');if(!s0)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;i0=idx(s0)},{passive:true});
-document.addEventListener('touchend',e=>{const s=s0;s0=null;if(!s)return;const n=s.children.length;if(n<2)return;
-  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+document.addEventListener('touchstart',e=>{s0=e.target.closest('.sl,#mstrip');if(!s0)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;lx=sx;ly=sy;i0=idx(s0)},{passive:true});
+// последняя точка пальца: если браузер прервёт жест (touchcancel), всё равно поймём, куда листали
+let lx=0,ly=0;document.addEventListener('touchmove',e=>{if(s0){lx=e.touches[0].clientX;ly=e.touches[0].clientY}},{passive:true});
+const fin=(e,cx,cy)=>{const s=s0;s0=null;if(!s)return;const n=s.children.length;if(n<2)return;
+  const dx=cx-sx,dy=cy-sy;
   // в лентах (хиты, подбор) фото листаем сами: лента не перехватывает жест, одно касание — одно фото
   if(s.closest('.track,.top3')){if(Math.abs(dx)<25||Math.abs(dx)<Math.abs(dy)*1.2)return;const k=(i0+(dx<0?1:-1)+n)%n;s.scrollTo({left:k*s.clientWidth,behavior:'smooth'});return}
   if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3)return;
   const j=dx<0&&i0==n-1?0:dx>0&&i0==0?n-1:null;if(j==null)return;
-  setTimeout(()=>{if(idx(s)==i0)s.scrollTo({left:j*s.clientWidth,behavior:'smooth'})},80)},{passive:true});}
+  setTimeout(()=>{if(idx(s)==i0)s.scrollTo({left:j*s.clientWidth,behavior:'smooth'})},80)};
+document.addEventListener('touchend',e=>fin(e,e.changedTouches[0].clientX,e.changedTouches[0].clientY),{passive:true});
+document.addEventListener('touchcancel',e=>fin(e,lx,ly),{passive:true});}
 
 /* ---------- хиты ---------- */
 $$('.hc.hcat[data-cat]').forEach(w=>{const p=P.find(p=>p.id==w.dataset.cat);if(p)w.innerHTML=card(p)});
