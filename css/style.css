@@ -173,12 +173,14 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 @keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
 
 /* marquee */
-.mq{background:var(--wine);color:var(--cream);overflow:hidden;padding:20px 0;transform:rotate(-1.4deg);margin:10px -2vw 0;position:relative;z-index:2}
-.mq.b{background:var(--ink);transform:rotate(1deg);margin-top:-8px;z-index:1}
-/* без «ступенек» на телефонах: прозрачная рамка 2px, фон под неё не заходит — край ленты сглаживается.
-   Отступы скомпенсированы, цветные полосы стоят там же, где были */
-.mq{border-block:2px solid transparent;background-clip:padding-box;margin-top:8px}
-.mq.b{margin-top:-12px;margin-bottom:-2px}
+/* Сама полоса не поворачивается: iPhone рисует край повёрнутого блока без сглаживания, «ступеньками».
+   Полоса нарисована наклонным градиентом в обычном (не повёрнутом) блоке, край размыт на 1px.
+   Поворачивается только строка с текстом — у неё прозрачные края, ступенек не видно.
+   --a угол наклона, --h толщина полосы, --e запас по высоте блока под наклон */
+.mq{--a:-1.4deg;--c:var(--wine);--h:70px;--e:calc(1.4vw + 4px);position:relative;z-index:2;overflow:hidden;padding:calc(20px + var(--e)) 0;margin:calc(10px - var(--e)) 0 0;color:var(--cream);
+  background:linear-gradient(calc(180deg + var(--a)),transparent calc(50% - var(--h)/2 - .5px),var(--c) calc(50% - var(--h)/2 + .5px),var(--c) calc(50% + var(--h)/2 - .5px),transparent calc(50% + var(--h)/2 + .5px))}
+.mq.b{--a:1deg;--c:var(--ink);z-index:1;margin:calc(-8px - 2*var(--e)) 0 calc(0px - var(--e))}
+.mq .tr{rotate:var(--a);transform-origin:50vw 50%}
 .mq .tr{display:flex;width:max-content;animation:mq 60s linear infinite}
 .mq.b .tr{animation-direction:reverse;animation-duration:70s}
 .mq span{font:italic 400 30px/1 var(--serif);padding:0 26px;white-space:nowrap;display:flex;align-items:center;gap:52px}
@@ -950,7 +952,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .gift .vis .amt{left:26px;top:24px;font-size:18px}.gift .vis .amt b{font-size:50px}
   .trust{display:grid;width:100%;padding:12px 4px;border-radius:20px}.trust>div{flex-direction:column;align-items:flex-start;gap:8px;padding:2px 12px}.trust .ti{width:34px;height:34px}.trust .ti svg{width:17px;height:17px}.trust .live{left:38px;top:0}.trust b{font-size:22px}.trust p{font-size:11.5px}
   .notice{font-size:12px;text-align:left;padding:9px 40px 9px 16px}
-  .mq span{font-size:22px}
+  .mq{--h:62px}.mq span{font-size:22px}
   .h2{font-size:12vw}
   .bar2{flex-direction:column;align-items:stretch;gap:10px}
   .tag-geo{gap:10px;font-size:11px;letter-spacing:.18em;white-space:nowrap}.tag-geo:before{width:26px}.tag-geo b{font-size:15px}
