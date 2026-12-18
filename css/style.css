@@ -409,6 +409,15 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .cat .top .side{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .bar2{position:sticky;top:80px;z-index:20;margin:40px 0 34px;padding:12px 0;display:flex;gap:14px;align-items:flex-start;transition:top .5s var(--ease)}
 .hdr.hide~main .bar2{top:0}
+/* гарантия в шапке каталога */
+.grnt{order:2;flex:0 1 560px;margin-left:auto;display:flex;align-items:center;gap:18px;padding:16px 26px 16px 16px;border-radius:26px;background:rgba(255,255,255,.62);border:1px solid rgba(147,25,46,.14);box-shadow:0 24px 50px -36px rgba(62,8,18,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.grnt .gi{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--wine);color:var(--cream);box-shadow:0 12px 26px -14px rgba(147,25,46,.8)}
+.grnt .gi svg{width:28px;height:28px}
+.grnt h3{font:400 24px/1.18 var(--serif);letter-spacing:-.01em}
+.grnt h3 em{color:var(--wine)}
+.cat .top>div:first-child{flex:1 0 100%}
+.cat .top .side{order:1}
+@media (max-width:900px){.cat .top{gap:10px}.cat .top .side{gap:10px}.cat .top p{font-size:14.5px;line-height:1.5}.cat .bar2{margin-top:6px}.grnt{order:0;flex:1 1 100%;margin:0 0 4px;padding:10px 14px 10px 10px;gap:12px;border-radius:20px}.grnt .gi{width:40px;height:40px}.grnt .gi svg{width:21px;height:21px}.grnt h3{font-size:17.5px}}
 .bar2 .chips{flex:1;flex-wrap:wrap;gap:6px;padding:2px}
 .bar2 .chips::-webkit-scrollbar{display:none}
 .bar2 .chip{flex:none;height:42px;padding:0 14px}
