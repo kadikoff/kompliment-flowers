@@ -140,7 +140,7 @@ function restoreItem(k){
   save();renderCart();markCards();bump();
 }
 $('#cList').onclick=e=>{
-  const g=e.target.closest('[data-go]');if(g){dr.classList.remove('on');openModal(g.dataset.go,cart.map(c=>String(c.id)));mFrom='drawer';return}
+  const g=e.target.closest('[data-go]');if(g){cFrom=null;dr.classList.remove('on');openModal(g.dataset.go,cart.map(c=>String(c.id)));mFrom='drawer';return}
   const ub=e.target.closest('[data-undo]');if(ub){restoreItem(ub.dataset.undo);return}
   const d=e.target.closest('[data-dq]'),r=e.target.closest('[data-rm]');
   if(d){const c=cart.find(c=>c.id==d.dataset.dq);if(c.q+ +d.dataset.d<1)removeItem(c);else c.q+=+d.dataset.d}
@@ -165,10 +165,12 @@ let upDrag=false;
 let coOpen=false;
 const ov=$('#ov'),dr=$('#drawer'),md=$('#modal');
 function lock(on){document.body.classList.toggle('lock',on);document.documentElement.classList.toggle('lock',on);ov.classList.toggle('on',on)}
-function openCart(){$('#toast').classList.remove('on');closeModal(true);setCo(false);$('#done').classList.remove('on');$('#cList').style.display='';$('#dft').style.display='';$('#gp').style.display='';dr.classList.add('on');lock(true);renderCart()}
+function openCart(){cFrom=md.classList.contains('on')&&mId!=null?{id:mId,list:mList,ph:mPh,y:md.scrollTop,y2:$('#modal .bd').scrollTop}:null;$('#toast').classList.remove('on');closeModal(true);setCo(false);$('#done').classList.remove('on');$('#cList').style.display='';$('#dft').style.display='';$('#gp').style.display='';dr.classList.add('on');lock(true);renderCart()}
 // mFrom: откуда открыли карточку товара — если из корзины/оформления, при закрытии возвращаемся туда
 let mFrom=null;
-function closeAll(){if(mFrom&&md.classList.contains('on')){mFrom=null;md.classList.remove('on');dr.classList.add('on');renderCart();return}mFrom=null;dr.classList.remove('on');md.classList.remove('on');lock(false)}
+// cFrom: корзину открыли из карточки товара — при закрытии корзины возвращаемся в ту же карточку (то же фото и прокрутка)
+let cFrom=null;
+function closeAll(){if(cFrom&&dr.classList.contains('on')&&!md.classList.contains('on')&&!$('#done').classList.contains('on')){const f=cFrom;cFrom=null;dr.classList.remove('on');openModal(f.id,f.list);setPhoto(f.ph);requestAnimationFrame(()=>{md.scrollTop=f.y;$('#modal .bd').scrollTop=f.y2});return}cFrom=null;if(mFrom&&md.classList.contains('on')){mFrom=null;md.classList.remove('on');dr.classList.add('on');renderCart();return}mFrom=null;dr.classList.remove('on');md.classList.remove('on');lock(false)}
 function closeModal(keep){mFrom=null;md.classList.remove('on');if(!keep)lock(false)}
 ov.onclick=closeAll;$$('[data-close]').forEach(b=>b.onclick=closeAll);
 addEventListener('keydown',e=>{if(e.key=='Escape')coOpen&&dr.classList.contains('on')?setCo(false):closeAll()});
@@ -207,6 +209,7 @@ function openModal(id,lst){
 }
 function stepModal(d){
   if(!mList||!md.classList.contains('on'))return;
+  if(mob()&&window.mSlide){mSlide(d);return}
   const i=(mList.indexOf(mId)+d+mList.length)%mList.length,nid=mList[i];
   md.classList.add('sw');
   const im=new Image();im.src=byId[nid].img;
@@ -214,16 +217,25 @@ function stepModal(d){
 }
 function fillModal(id){
   const p=byId[id];mId=id;syncModal();
-  const nv=$('#mnav');nv.hidden=!mList;mPh=0;
-  const gl=GAL[id]||[byId[id].img];$('#modal .ph').classList.toggle('one',gl.length<2);$('#mthumbs').innerHTML=gl.length>1?gl.map((s,i)=>`<button data-ph="${i}"${i?'':' class="on"'} aria-label="Фото ${i+1}"><img src="${s}" alt=""></button>`).join(''):'';
-  if(mList){const i=mList.indexOf(id);$('#m-pos').textContent=`${i+1} / ${mList.length}`;[mList[(i+1)%mList.length],mList[(i-1+mList.length)%mList.length]].forEach(n=>{new Image().src=byId[n].img})}
-  $('#mstrip').innerHTML=gl.map((s,i)=>`<img src="${s}" alt="${i?'':p.name}" draggable="false">`).join('');$('#mstrip').scrollLeft=0;
-  $('#mdots').innerHTML=gl.length>1?gl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join(''):'';
-  $('#m-img').src=p.img;$('#m-img').alt=p.name;$('#m-name').textContent=p.name;$('#m-cat').textContent=catName(p);
-  $('#m-ds').textContent=descr(p);
-  $('#m-pr').innerHTML=fmt(p.price)+(p.old?`<s>${fmt(p.old)}</s><span class="off">−${Math.round((1-p.price/p.old)*100)}%</span>`:'');
-  $('#m-gift').textContent=p.price>=GIFT?'Подарок к этому букету — уже включён':`Подарок — при заказе от ${fmt(GIFT)}`;
+  fillInto(md,id);buildPeeks(id);
 }
+function fillInto(r,id){const q=x=>r.querySelector(x);const p=byId[id];
+  const nv=q('#mnav');nv.hidden=!mList;mPh=0;
+  const gl=GAL[id]||[byId[id].img];q('.ph').classList.toggle('one',gl.length<2);q('#mthumbs').innerHTML=gl.length>1?gl.map((s,i)=>`<button data-ph="${i}"${i?'':' class="on"'} aria-label="Фото ${i+1}"><img src="${s}" alt=""></button>`).join(''):'';
+  if(mList){const i=mList.indexOf(id);q('#m-pos').textContent=`${i+1} / ${mList.length}`;[mList[(i+1)%mList.length],mList[(i-1+mList.length)%mList.length]].forEach(n=>{new Image().src=byId[n].img})}
+  q('#mstrip').innerHTML=gl.map((s,i)=>`<img src="${s}" alt="${i?'':p.name}" draggable="false">`).join('');q('#mstrip').scrollLeft=0;
+  q('#mdots').innerHTML=gl.length>1?gl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join(''):'';
+  q('#m-img').src=p.img;q('#m-img').alt=p.name;q('#m-name').textContent=p.name;q('#m-cat').textContent=catName(p);
+  q('#m-ds').textContent=descr(p);
+  q('#m-pr').innerHTML=fmt(p.price)+(p.old?`<s>${fmt(p.old)}</s><span class="off">−${Math.round((1-p.price/p.old)*100)}%</span>`:'');
+  q('#m-gift').textContent=p.price>=GIFT?'Подарок к этому букету — уже включён':`Подарок — при заказе от ${fmt(GIFT)}`;
+}
+// соседние букеты по краям — настоящие копии карточки (фото + текст), чтобы при листании ничего не подменялось
+function buildPeeks(id){$$('.mpeek').forEach(e=>e.remove());if(!mList||!mob())return;
+  [[-2,'l2'],[-1,'l'],[1,'r'],[2,'r2']].forEach(([d,c])=>{const n=mList[(mList.indexOf(String(id))+d+mList.length)%mList.length];
+    const k=md.cloneNode(true);fillInto(k,n);{const c=cart.find(c=>c.id==n),b=k.querySelector('#m-buy');b.classList.toggle('in',!!c);if(c)k.querySelector('#m-cnt').textContent=`${c.q} шт`}k.querySelectorAll('[id]').forEach(e=>{e.classList.add(e.id);e.removeAttribute('id')});
+    if(c=='l'||c=='r')k.id=c=='l'?'mpl':'mpr';k.className='modal on mpeek '+c;k.inert=true;k.setAttribute('aria-hidden','true');k.removeAttribute('role');
+    k.style.setProperty('--sx','0px');k.onclick=()=>stepModal(d);md.after(k);if(c=='r')k.scrollTop=0})}
 // телефон: фото листаются пальцем (лента со «щелчком»), точки показывают текущее
 $('#mstrip').addEventListener('scroll',()=>{const st=$('#mstrip'),i=Math.round(st.scrollLeft/Math.max(1,st.clientWidth));if(i!==mPh){mPh=i;$$('#mdots i').forEach((d,j)=>d.classList.toggle('on',j==i))}},{passive:true});
 $('#mthumbs').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)setPhoto(+b.dataset.ph)};
@@ -233,20 +245,23 @@ $('#m-next').onclick=()=>stepModal(1);
 addEventListener('keydown',e=>{if(e.key=='ArrowRight')stepModal(1);if(e.key=='ArrowLeft')stepModal(-1)});
 {let sx=0,sy=0;const ph=$('#modal .ph');
 ph.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-ph.addEventListener('touchend',e=>{if(mob())return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const d=dx<0?1:-1;if(!setPhoto(mPh+d))stepModal(d)}},{passive:true});}
+ph.addEventListener('touchend',e=>{if(mob())return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const d=dx<0?1:-1,n=(GAL[mId]||[]).length;if(n>1)setPhoto((mPh+d+n)%n)}},{passive:true});}
 // телефон: свайп ниже фото вправо/влево — соседний букет; карточка едет за пальцем
 {let sx=0,sy=0,dx=0,ax=0,busy=false;const bd=$('#modal .bd');
- const setX=(x,anim)=>{md.classList.toggle('drag',!anim);md.style.setProperty('--sx',x+'px')};
+ const setX=(x,anim)=>{[md,...$$('.mpeek')].forEach(e=>{e.classList.toggle('drag',!anim);e.style.setProperty('--sx',x+'px')})};
+ // шаг = ширина карточки + зазор до соседа: уходящая карточка уезжает, соседняя приезжает на её место
+ const slide=d=>{busy=true;const S=($('#mpr').getBoundingClientRect().left-md.getBoundingClientRect().left)||innerWidth-37;setX(-d*S,true);
+   setTimeout(()=>{const i=(mList.indexOf(mId)+d+mList.length)%mList.length;fillModal(mList[i]);md.scrollTop=0;setX(0,false);
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{[md,...$$('.mpeek')].forEach(e=>e.classList.remove('drag'));busy=false}))},340)};
+ window.mSlide=d=>{if(!busy&&mList)slide(d)};
  bd.addEventListener('touchstart',e=>{if(!mob()||!mList||busy)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;ax=0},{passive:true});
  bd.addEventListener('touchmove',e=>{if(!mob()||!mList||busy)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
    // направление определяется по первым 8px и до конца жеста не меняется: либо вбок, либо прокрутка
    if(!ax){if(Math.abs(x)<8&&Math.abs(y)<8)return;ax=Math.abs(x)>Math.abs(y)?1:-1}
    if(ax===1){if(e.cancelable)e.preventDefault();dx=x;setX(dx,false)}},{passive:false});
- const end=()=>{if(ax!==1){ax=0;return}ax=0;const w=innerWidth;
-   if(Math.abs(dx)<w*.22){setX(0,true);return}
-   busy=true;const d=dx<0?1:-1;setX(-d*w,true);
-   setTimeout(()=>{const i=(mList.indexOf(mId)+d+mList.length)%mList.length;fillModal(mList[i]);md.scrollTop=0;setX(d*w,false);
-     requestAnimationFrame(()=>requestAnimationFrame(()=>{setX(0,true);setTimeout(()=>{busy=false;md.classList.remove('drag')},300)}))},230)};
+ const end=()=>{if(ax!==1){ax=0;return}ax=0;
+   if(Math.abs(dx)<innerWidth*.22){setX(0,true);return}
+   slide(dx<0?1:-1)};
  bd.addEventListener('touchend',end);bd.addEventListener('touchcancel',()=>{ax=0;setX(0,true)});}
 function syncModal(){if(mId==null)return;const c=cart.find(c=>c.id==mId);$('#m-buy').classList.toggle('in',!!c);if(c)$('#m-cnt').textContent=`${c.q} шт`}
 $('#m-add').onclick=()=>add(mId,1,$('#m-img'));
@@ -296,21 +311,30 @@ renderGrid(false);
 document.addEventListener('scroll',e=>{const sl=e.target;if(sl.classList&&sl.classList.contains('sl'))dotsUp(sl)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.card .ca');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const sl=b.parentNode.querySelector('.sl'),n=sl.children.length,w=sl.clientWidth,i=Math.round(sl.scrollLeft/w),j=(i+(b.classList.contains('n')?1:-1)+n)%n;sl.scrollTo({left:j*w,behavior:'smooth'})},true);}
 
+// листание фото пальцем по кругу: с последней — на первую, с первой — на последнюю (карточки и модалка)
+{let s0=null,sx=0,sy=0,i0=0;const idx=s=>Math.round(s.scrollLeft/Math.max(1,s.clientWidth));
+document.addEventListener('touchstart',e=>{s0=e.target.closest('.sl,#mstrip');if(!s0)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;i0=idx(s0)},{passive:true});
+document.addEventListener('touchend',e=>{const s=s0;s0=null;if(!s)return;const n=s.children.length;if(n<2)return;
+  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3)return;
+  const j=dx<0&&i0==n-1?0:dx>0&&i0==0?n-1:null;if(j==null)return;
+  setTimeout(()=>{if(idx(s)==i0)s.scrollTo({left:j*s.clientWidth,behavior:'smooth'})},80)},{passive:true});}
+
 /* ---------- хиты ---------- */
+$$('.hc.hcat[data-cat]').forEach(w=>{const p=P.find(p=>p.id==w.dataset.cat);if(p)w.innerHTML=card(p)});
 $$('.hc[data-id] .add').forEach(b=>b.onclick=()=>add(b.closest('.hc').dataset.id,1,b.closest('.hc').querySelector('.im')));
 $$('.hc[data-id] .im').forEach(i=>{i.style.cursor='pointer';i.style.pointerEvents='auto';i.onclick=()=>openModal(i.closest('.hc').dataset.id,$$('.hc[data-id]').map(h=>h.dataset.id))});
 const hits=$('#hits'),track=$('#track');
 function sizeHits(){if(mob()){hits.style.height='';return}hits.style.height=(innerHeight+Math.max(0,track.scrollWidth-innerWidth+innerWidth*.08))+'px'}
 
 /* ---------- hero слайдер ---------- */
-const HS=[{id:28,k:'Королевский выбор',big:'101'},{id:26,k:'Хит продаж',big:'25'},{id:29,k:'Авторский букет',big:'№1'}];
+const HS=[{id:35,k:'9 роз'},{id:36,k:'Лучшая цена'}];
 let hi=0,ht;
 function heroGo(i){
   hi=(i+HS.length)%HS.length;const s=HS[hi],p=byId[s.id];
   $$('#hbq img').forEach((im,j)=>im.classList.toggle('on',j==hi));
   $$('#hdots button').forEach((b,j)=>{b.classList.remove('on');if(j==hi){void b.offsetWidth;b.classList.add('on')}});
   const pi=$('#ptagIn');pi.classList.add('o');
-  setTimeout(()=>{$('#pt-k').textContent=s.k;$('#pt-n').textContent=p.name;$('#pt-p').innerHTML=fmt(p.price);$('#hbig').textContent=s.big;pi.classList.remove('o')},350);
+  setTimeout(()=>{$('#pt-k').textContent=s.k;$('#pt-n').textContent=p.name;$('#pt-p').innerHTML=fmt(p.price);pi.classList.remove('o')},350);
   clearTimeout(ht);ht=setTimeout(()=>heroGo(hi+1),5000);
 }
 $$('#hdots button').forEach((b,j)=>b.onclick=()=>heroGo(j));
