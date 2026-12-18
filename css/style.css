@@ -418,9 +418,10 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .card .sl{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .card .sl::-webkit-scrollbar{display:none}
 .card .sl img{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
-.card .dots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:5px;padding:6px 8px;border-radius:99px;background:rgba(42,12,19,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;transition:bottom .5s var(--ease)}
-.card .dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.55);transition:width .35s var(--ease),background .3s}
-.card .dots i.on{width:18px;background:#fff}
+/* индикатор фото — как в открытой карточке: молочная плашка, активная точка винная */
+.card .dots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:7px 10px;border-radius:99px;background:rgba(251,247,242,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;transition:bottom .5s var(--ease)}
+.card .dots i{width:6px;height:6px;border-radius:3px;background:rgba(42,12,19,.25);transition:width .35s var(--ease),background .3s}
+.card .dots i.on{width:18px;background:var(--wine)}
 .card .ca{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:rgba(251,247,242,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);display:grid;place-items:center;box-shadow:0 10px 24px -12px rgba(42,12,19,.55);opacity:0;z-index:2;transition:transform .45s var(--ease),opacity .35s,background .3s,color .3s}
 .card .ca.p{left:12px;transform:translateX(-56px)}
 .card .ca.n{right:12px;transform:translateX(56px)}
@@ -428,7 +429,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .card .ca:hover{background:var(--ink);color:#fff}
 @media (hover:none){.card .ca{display:none}}
 /* телефон/планшет: фото в карточках листает скрипт — едет за пальцем; браузер по горизонтали их не крутит, страница не перехватывает */
-@media (hover:none){.card .ph,.card .sl,.card .sl img{touch-action:pan-y pinch-zoom}}
+@media (hover:none){.card .ph,.card .sl,.card .sl img,.mstrip,.mstrip img{touch-action:pan-y pinch-zoom}}
 .modal .pca{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:rgba(251,247,242,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);display:grid;place-items:center;box-shadow:0 10px 24px -12px rgba(42,12,19,.55);opacity:0;z-index:2;transition:transform .45s var(--ease),opacity .35s,background .3s,color .3s}
 .modal .pca.p{left:16px;transform:translateX(-64px)}
 .modal .pca.n{right:16px;transform:translateX(64px)}

@@ -223,7 +223,7 @@ function fillInto(r,id){const q=x=>r.querySelector(x);const p=byId[id];
   const nv=q('#mnav');nv.hidden=!mList;mPh=0;
   const gl=GAL[id]||[byId[id].img];q('.ph').classList.toggle('one',gl.length<2);q('#mthumbs').innerHTML=gl.length>1?gl.map((s,i)=>`<button data-ph="${i}"${i?'':' class="on"'} aria-label="Фото ${i+1}"><img src="${s}" alt=""></button>`).join(''):'';
   if(mList){const i=mList.indexOf(id);q('#m-pos').textContent=`${i+1} / ${mList.length}`;[mList[(i+1)%mList.length],mList[(i-1+mList.length)%mList.length]].forEach(n=>{new Image().src=byId[n].img})}
-  q('#mstrip').innerHTML=gl.map((s,i)=>`<img src="${s}" alt="${i?'':p.name}" draggable="false">`).join('');q('#mstrip').scrollLeft=0;
+  q('#mstrip')._ext=false;q('#mstrip').innerHTML=gl.map((s,i)=>`<img src="${s}" alt="${i?'':p.name}" draggable="false">`).join('');q('#mstrip').scrollLeft=0;
   q('#mdots').innerHTML=gl.length>1?gl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join(''):'';
   q('#m-img').src=p.img;q('#m-img').alt=p.name;q('#m-name').textContent=p.name;q('#m-cat').textContent=catName(p);
   q('#m-ds').textContent=descr(p);
@@ -237,7 +237,7 @@ function buildPeeks(id){$$('.mpeek').forEach(e=>e.remove());if(!mList||!mob())re
     if(c=='l'||c=='r')k.id=c=='l'?'mpl':'mpr';k.className='modal on mpeek '+c;k.inert=true;k.setAttribute('aria-hidden','true');k.removeAttribute('role');
     k.style.setProperty('--sx','0px');k.onclick=()=>stepModal(d);md.after(k);if(c=='r')k.scrollTop=0})}
 // телефон: фото листаются пальцем (лента со «щелчком»), точки показывают текущее
-$('#mstrip').addEventListener('scroll',()=>{const st=$('#mstrip');if(st.dataset.loop)return;const i=Math.round(st.scrollLeft/Math.max(1,st.clientWidth));if(i!==mPh){mPh=i;$$('#mdots i').forEach((d,j)=>d.classList.toggle('on',j==i))}},{passive:true});
+$('#mstrip').addEventListener('scroll',()=>{const st=$('#mstrip');if(st.dataset.loop)return;const i=realIdx(st);if(i!==mPh){mPh=i;$$('#mdots i').forEach((d,j)=>d.classList.toggle('on',j==i))}},{passive:true});
 $('#mthumbs').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)setPhoto(+b.dataset.ph)};
 $('#m-prev').onclick=()=>stepModal(-1);
 $$('.modal .pca').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=(GAL[mId]||[]).length;if(n>1)setPhoto((mPh+ +b.dataset.mp+n)%n)});
@@ -303,7 +303,7 @@ $('#moreBtn').onclick=()=>{const before=shown;shown+=STEP;const L=list(),g=$('#g
 document.addEventListener('click',e=>{
   const cq=e.target.closest('[data-cq]');if(cq){e.preventDefault();const id=cq.dataset.cq;if(+cq.dataset.d>0){add(id,1)}else{const c=cart.find(c=>c.id==id);if(c){c.q--;if(c.q<1)cart=cart.filter(x=>x!==c);save();renderCart();markCards();bump()}}return}
   const a=e.target.closest('[data-add]');if(a){e.preventDefault();add(a.dataset.add,1,a.closest('.card').querySelector('.ph img'));return}
-  const o=e.target.closest('[data-open]');if(o){openModal(o.dataset.open,o.closest('#grid')?list().map(p=>String(p.id)):(()=>{const box=o.closest('.res,.hits');return box?[...new Set([...box.querySelectorAll('[data-open]')].map(x=>x.dataset.open))]:null})());const sl=o.querySelector('.sl'),ci=sl?Math.round(sl.scrollLeft/sl.clientWidth):0;if(ci>0)setPhoto(ci);return}
+  const o=e.target.closest('[data-open]');if(o){openModal(o.dataset.open,o.closest('#grid')?list().map(p=>String(p.id)):(()=>{const box=o.closest('.res,.hits');return box?[...new Set([...box.querySelectorAll('[data-open]')].map(x=>x.dataset.open))]:null})());const sl=o.querySelector('.sl'),ci=sl?realIdx(sl):0;if(ci>0)setPhoto(ci);return}
 });
 renderGrid(false);
 // фото в карточках каталога: наведение по зонам (ПК) и свайп (телефон)
@@ -316,7 +316,7 @@ function loopTo(s,dir){if(s.dataset.loop)return;const w=s.clientWidth,n=s.childr
   let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(tm);s.removeEventListener('scrollend',fin);
     c.remove();s.scrollLeft=dir>0?0:(n-1)*w;s.style.scrollSnapType='';s.style.scrollBehavior='';delete s.dataset.loop;s.dispatchEvent(new Event('scroll'))};
   let tm=0;requestAnimationFrame(()=>{s.scrollTo({left:dir>0?n*w:0,behavior:'smooth'});tm=setTimeout(fin,650);requestAnimationFrame(()=>s.addEventListener('scrollend',fin))})}
-{const dotsUp=sl=>{if(sl.dataset.loop)return;const i=Math.round(sl.scrollLeft/sl.clientWidth);sl.parentNode.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j==i))};
+{const dotsUp=sl=>{if(sl.dataset.loop)return;const i=realIdx(sl);sl.parentNode.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j==i))};
 document.addEventListener('scroll',e=>{const sl=e.target;if(sl.classList&&sl.classList.contains('sl'))dotsUp(sl)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.card .ca');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const sl=b.parentNode.querySelector('.sl'),n=sl.children.length,w=sl.clientWidth,i=Math.round(sl.scrollLeft/w),d=b.classList.contains('n')?1:-1,j=(i+d+n)%n;if(d>0&&i==n-1)loopTo(sl,1);else if(d<0&&i==0)loopTo(sl,-1);else sl.scrollTo({left:j*w,behavior:'smooth'})},true);}
 
@@ -328,30 +328,40 @@ let lx=0,ly=0;document.addEventListener('touchmove',e=>{if(s0){lx=e.touches[0].c
 const fin=(e,cx,cy)=>{const s=s0;s0=null;if(!s)return;const n=s.children.length;if(n<2)return;
   const dx=cx-sx,dy=cy-sy;
   // в лентах (хиты, подбор) фото листаем сами: лента не перехватывает жест, одно касание — одно фото
-  if(s.closest('.card'))return; // в карточках своё листание — ниже
+  if(s.closest('.card')||s.id=='mstrip')return; // фото листает общий код ниже
   if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3)return;
   const j=dx<0&&i0==n-1?0:dx>0&&i0==0?n-1:null;if(j==null)return;
   setTimeout(()=>{if(idx(s)==i0)loopTo(s,j==0?1:-1)},80)};
 document.addEventListener('touchend',e=>fin(e,e.changedTouches[0].clientX,e.changedTouches[0].clientY),{passive:true});
 document.addEventListener('touchcancel',e=>fin(e,lx,ly),{passive:true});}
 
-// карточки (каталог, хиты, подбор): фото едет за пальцем, как в открытой карточке; отпустил — доезжает до соседнего (по кругу)
-{let s=null,sx=0,sy=0,x0=0,ax=0,t0=0,dx=0,hist=[];
- document.addEventListener('touchstart',e=>{const q=e.target.closest('.card .sl');s=q&&q.children.length>1&&!q.dataset.loop?q:null;if(!s)return;
-   sx=e.touches[0].clientX;sy=e.touches[0].clientY;x0=s.scrollLeft;ax=0;dx=0;t0=Date.now();hist=[]},{passive:true});
+// ВСЕ фото (каталог, хиты, подбор и открытая карточка) — один код: фото едет за пальцем; отпустил — доезжает до соседнего.
+// По кругу без «краёв»: на время листания по бокам ленты стоят копии последнего и первого фото (s._ext),
+// поэтому переход «последнее → первое» тянется пальцем и едет точно так же, как между любыми соседними фото.
+function realIdx(s){const w=Math.max(1,s.clientWidth),i=Math.round(s.scrollLeft/w);if(!s._ext)return i;const n=s.children.length-2;return ((i-1)%n+n)%n}
+{let s=null,sx=0,sy=0,x0=0,ax=0,dx=0,hist=[];
+ const addExt=q=>{if(q._ext)return;const w=q.clientWidth,n=q.children.length;const a=q.lastElementChild.cloneNode(true),b=q.firstElementChild.cloneNode(true);
+   a.dataset.cl=b.dataset.cl=1;q.prepend(a);q.append(b);q._ext=true;q.scrollLeft+=w};
+ const stopFin=q=>{if(q._tm){clearTimeout(q._tm);q._tm=0}if(q._se){q.removeEventListener('scrollend',q._se);q._se=null}};
+ const finish=q=>{stopFin(q);if(!q._ext)return;const r=realIdx(q),w=q.clientWidth;q.querySelectorAll('[data-cl]').forEach(c=>c.remove());q._ext=false;
+   q.scrollLeft=r*w;q.style.scrollSnapType='';q.style.scrollBehavior='';q.style.transition='';q.style.transform='';q.dispatchEvent(new Event('scroll'))};
+ document.addEventListener('touchstart',e=>{const q=e.target.closest('.card .sl,#mstrip');s=q&&q.children.length>1&&!q.dataset.loop?q:null;if(!s)return;
+   if(s._ext){stopFin(s);const w=s.clientWidth,n=s.children.length-2;let p=s.scrollLeft;   // палец поймал фото на ходу — продолжаем с того же места
+     if(p>(n+.5)*w)p-=n*w;else if(p<.5*w)p+=n*w;s.scrollTo({left:p,behavior:'instant'})}
+   sx=e.touches[0].clientX;sy=e.touches[0].clientY;x0=s.scrollLeft;ax=0;dx=0;hist=[]},{passive:true});
  document.addEventListener('touchmove',e=>{if(!s)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
    if(!ax){if(Math.abs(x)<6&&Math.abs(y)<6)return;ax=Math.abs(x)>Math.abs(y)?1:-1;
-     if(ax===1){s.style.scrollSnapType='none';s.style.scrollBehavior='auto';s.style.transition='none'}}
+     if(ax===-1){finish(s);s=null;return}
+     s.style.scrollSnapType='none';s.style.scrollBehavior='auto';s.style.transition='none';if(!s._ext){addExt(s);x0=s.scrollLeft}}
    if(ax!==1)return;if(e.cancelable)e.preventDefault();dx=x;const now=performance.now();hist.push([now,x]);while(hist.length>2&&now-hist[0][0]>100)hist.shift();
-   const max=s.scrollWidth-s.clientWidth,want=x0-x;s.scrollLeft=Math.max(0,Math.min(max,want));
-   const over=want<0?-want:want>max?max-want:0;s.style.transform=over?`translateX(${over*.35}px)`:''},{passive:false});
- const end=()=>{const q=s;s=null;if(!q||ax!==1)return;const w=q.clientWidth,n=q.children.length,i0=Math.round(x0/w),v=dx/Math.max(1,Date.now()-t0);
-   // скорость — по последним ~100 мс движения; перелистываем, если сдвинули на треть фото, или явно бросили (быстро и хотя бы на 40 px)
+   const max=s.scrollWidth-s.clientWidth;s.scrollLeft=Math.max(0,Math.min(max,x0-x))},{passive:false});
+ const end=()=>{const q=s;s=null;if(!q||ax!==1)return;const w=q.clientWidth,last=q.children.length-1,e0=Math.round(x0/w);
+   // скорость — по последним ~100 мс; пороги в пикселях, одинаковые для любого размера фото: протянул ~2 см (70 px) или смахнул быстро от 30 px
    const h0=hist[0],h1=hist[hist.length-1],vel=h0&&h1&&h1[0]>h0[0]?(h1[1]-h0[1])/(h1[0]-h0[0]):0;
-   const go=Math.abs(dx)>Math.max(w*.33,50)||(Math.abs(vel)>.45&&Math.abs(dx)>40&&Math.sign(vel)==Math.sign(dx));
-   const k=go?(i0+(dx<0?1:-1)+n)%n:i0;
-   q.style.transition='transform .35s var(--ease)';q.style.transform='';if(k==0&&i0==n-1&&dx<0)loopTo(q,1);else if(k==n-1&&i0==0&&dx>0)loopTo(q,-1);else q.scrollTo({left:k*w,behavior:'smooth'});
-   setTimeout(()=>{q.style.transition='';if(!q.dataset.loop){q.style.scrollSnapType='';q.style.scrollBehavior=''}},500)};
+   const go=Math.abs(dx)>Math.min(70,w*.5)||(Math.abs(vel)>.35&&Math.abs(dx)>30&&Math.sign(vel)==Math.sign(dx));
+   const k=Math.max(0,Math.min(last,go?e0+(dx<0?1:-1):e0));
+   q.scrollTo({left:k*w,behavior:'smooth'});
+   q._se=()=>finish(q);q._tm=setTimeout(()=>finish(q),700);requestAnimationFrame(()=>{if(q._se)q.addEventListener('scrollend',q._se)})};
  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});}
 
 /* ---------- хиты ---------- */
