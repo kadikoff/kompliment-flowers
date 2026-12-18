@@ -981,7 +981,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .mdots i{width:6px;height:6px;border-radius:3px;background:rgba(42,12,19,.25);transition:width .3s var(--ease),background .3s}
   .mdots i.on{width:18px;background:var(--wine)}
   .modal .bd{overflow:visible;padding-bottom:0}
-  .modal .acts{position:sticky;bottom:0;z-index:2;margin:auto -22px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -12px 24px -20px rgba(42,12,19,.6)}
+  .modal .acts{position:sticky;bottom:0;z-index:2;margin:auto -22px 0;padding:12px 16px;background:var(--paper);box-shadow:0 -12px 24px -20px rgba(42,12,19,.6)}
   .mbuy.in .mcq{width:150px}
   /* свайп ниже фото — соседний букет: карточка едет за пальцем */
   .modal{overflow-x:hidden;background:var(--paper)}
