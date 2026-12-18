@@ -66,8 +66,8 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .hdr.sc{background:rgba(246,238,229,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(42,12,19,.08)}
 .hdr.hide{transform:translateY(-100%)}
 .hdr .wrap{display:flex;align-items:center;gap:34px;height:80px}
-.logo{font:italic 500 30px/1 var(--serif);color:var(--wine);display:flex;align-items:center;gap:10px}
-.logo svg{width:30px;height:30px}
+.logo{color:var(--wine);display:flex;align-items:center;flex:none}
+.logo svg{height:38px;width:auto;display:block}
 .nav{display:flex;align-items:center;gap:28px;font-size:14px;font-weight:500;margin-left:auto}
 .nav a.ncat{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 18px 0 13px;border-radius:99px;background:rgba(147,25,46,.08);border:1.5px solid rgba(147,25,46,.35);color:var(--wine);font-weight:600;transition:background .3s,color .3s,border-color .3s,box-shadow .3s}
 .nav a.ncat svg{width:18px;height:18px;flex:none}
@@ -309,7 +309,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .chip:hover{border-color:var(--ink)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip sup{font-size:10px;opacity:.55;font-weight:700}
-@media (max-width:420px){.logo{font-size:24px;gap:8px}.logo svg{width:24px;height:24px}}
+@media (max-width:420px){.logo svg{height:30px}}
 /* ---------- подбор: тёмный «бутик» + светлая витрина ---------- */
 .pick{padding:130px 0}
 .pbox{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:14px;padding:14px;border-radius:44px;background:var(--deep);color:var(--cream);overflow:hidden;isolation:isolate;box-shadow:0 60px 100px -60px rgba(62,8,18,.8)}
