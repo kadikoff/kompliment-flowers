@@ -87,8 +87,6 @@ function add(id,q=1,fromEl){
   const c=cart.find(c=>c.id==id);c?c.q+=q:cart.push({id:+id,q});save();
   if(fromEl)fly(fromEl);else bump();
   renderCart();markCards();
-  const left=GIFT-total();
-  toast(left>0?`«${byId[id].name}» в корзине · до подарка ${fmt(left)}`:`«${byId[id].name}» в корзине · 🎁 подарок ваш!`);
 }
 function fly(el){
   const img=el.tagName=='IMG'?el:el.querySelector('img');if(!img){bump();return}
@@ -101,8 +99,6 @@ function fly(el){
 }
 function bump(){const b=$('#cartBtn');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
 // уведомление «в корзине» не показываем поверх открытой корзины и карточки — там своя кнопка перехода
-let tt;function toast(t){if($('#modal').classList.contains('on')||$('#drawer').classList.contains('on'))return;$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),3800)}
-$('#toastB').onclick=()=>{$('#toast').classList.remove('on');openCart()};
 
 function renderCart(){
   const n=count(),s=total();
@@ -165,7 +161,7 @@ let upDrag=false;
 let coOpen=false;
 const ov=$('#ov'),dr=$('#drawer'),md=$('#modal');
 function lock(on){document.body.classList.toggle('lock',on);document.documentElement.classList.toggle('lock',on);ov.classList.toggle('on',on)}
-function openCart(){cFrom=md.classList.contains('on')&&mId!=null?{id:mId,list:mList,ph:mPh,y:md.scrollTop,y2:$('#modal .bd').scrollTop}:null;$('#toast').classList.remove('on');closeModal(true);setCo(false);$('#done').classList.remove('on');$('#cList').style.display='';$('#dft').style.display='';$('#gp').style.display='';dr.classList.add('on');lock(true);renderCart()}
+function openCart(){cFrom=md.classList.contains('on')&&mId!=null?{id:mId,list:mList,ph:mPh,y:md.scrollTop,y2:$('#modal .bd').scrollTop}:null;closeModal(true);setCo(false);$('#done').classList.remove('on');$('#cList').style.display='';$('#dft').style.display='';$('#gp').style.display='';dr.classList.add('on');lock(true);renderCart()}
 // mFrom: откуда открыли карточку товара — если из корзины/оформления, при закрытии возвращаемся туда
 let mFrom=null;
 // cFrom: корзину открыли из карточки товара — при закрытии корзины возвращаемся в ту же карточку (то же фото и прокрутка)
@@ -177,6 +173,30 @@ addEventListener('keydown',e=>{if(e.key=='Escape')coOpen&&dr.classList.contains(
 $('#dX').onclick=$('#dBack').onclick=()=>coOpen?setCo(false):closeAll();
 $('#cartBtn').onclick=openCart;
 function setCo(on){coOpen=on;$('#co').classList.toggle('on',on);$('#cList').style.display='';$('#upsell').style.display=on||!count()?'none':'';$('#dTitle').firstChild.textContent=on?'Оформление':'Корзина';$('#coH').hidden=true;$('#dBack').hidden=!on;dr.classList.toggle('full',on);$('#goCo').textContent=on?'Оплатить онлайн':'К оформлению'}
+// телефон: корзину можно смахнуть вправо — она едет за пальцем и закрывается (как крестик);
+// в оформлении тот же свайп возвращает в корзину: оформление уезжает вправо, корзина мягко въезжает слева.
+// Не мешаем: полям ввода и лентам внутри, которые сами листаются вбок (например, «Добавьте к букету»).
+{let x0=0,y0=0,ax=0,dx=0,h=[],on=false;const K=()=>[...dr.children];
+ const hScroll=t=>{for(let e=t;e&&e!==dr;e=e.parentElement){if(e.scrollWidth>e.clientWidth+1&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.scrollLeft>1)return true}return false};
+ const look=(x,anim)=>{if(coOpen){K().forEach(e=>{e.style.transition=anim?'transform .35s var(--ease),opacity .35s':'none';e.style.transform=x?`translateX(${x}px)`:'';e.style.opacity=x?String(1-Math.min(1,x/innerWidth)*.6):''})}
+   else{dr.classList.toggle('drag',!anim);dr.style.setProperty('--dx',x+'px');ov.style.transition=anim?'':'none';ov.style.opacity=anim?'':String(1-Math.min(1,x/innerWidth)*.85)}};
+ dr.addEventListener('touchstart',e=>{on=false;if(!mob()||!dr.classList.contains('on')||e.touches.length>1)return;const t=e.target;
+   if(t.closest('input,textarea,select')||hScroll(t))return;on=true;x0=e.touches[0].clientX;y0=e.touches[0].clientY;ax=0;dx=0;h=[]},{passive:true});
+ dr.addEventListener('touchmove',e=>{if(!on)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
+   if(!ax){if(Math.max(Math.abs(x),Math.abs(y))<8)return;ax=x>Math.abs(y)?1:-1;if(ax<0){on=false;return}}
+   if(e.cancelable)e.preventDefault();const now=performance.now();h.push([now,x]);while(h.length>2&&now-h[0][0]>100)h.shift();
+   dx=Math.max(0,x);look(dx,false)},{passive:false});
+ const end=()=>{if(!on||ax!==1){on=false;return}on=false;const h0=h[0],h1=h[h.length-1];
+   let v=h0&&h1[0]>h0[0]?(h1[1]-h0[1])/(h1[0]-h0[0]):0;if(!h1||performance.now()-h1[0]>90)v=0;
+   const go=dx>Math.min(120,innerWidth*.3)||(v>.45&&dx>20);
+   if(!go){look(0,true);return}
+   if(coOpen){   // оформление → корзина
+     K().forEach(e=>{e.style.transition='transform .2s ease-in,opacity .2s';e.style.transform=`translateX(${innerWidth}px)`;e.style.opacity='0'});
+     setTimeout(()=>{setCo(false);$('#drawer .body').scrollTop=0;K().forEach(e=>{e.style.transition='none';e.style.transform='translateX(-25%)';e.style.opacity='0'});dr.offsetWidth;
+       K().forEach(e=>{e.style.transition='transform .4s var(--ease),opacity .3s';e.style.transform='';e.style.opacity=''});
+       setTimeout(()=>K().forEach(e=>{e.style.transition=''}),450)},200)}
+   else{dr.classList.remove('drag');ov.style.transition='';ov.style.opacity='';closeAll();dr.style.setProperty('--dx','0px')}};
+ dr.addEventListener('touchend',end);dr.addEventListener('touchcancel',end);}
 $('#coBack').onclick=()=>setCo(false);
 // оформление: доставка или самовывоз — разные поля
 function setMode(m){const pk=m=='pickup';$('#co').classList.toggle('pickup',pk);$$('#coMode [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode==m));$('#whenH').textContent=pk?'Когда заберёте':'Когда доставить'}
