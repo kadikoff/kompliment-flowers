@@ -281,7 +281,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .hc.end{background:var(--cream);color:var(--ink);justify-content:center;align-items:flex-start;gap:24px}
 .hc.end h3{font-size:44px}
 /* хиты — бордовая плашка, цвета наоборот */
-.hits{background:#5C0E1E;color:var(--cream);border-radius:48px;isolation:isolate;overflow:clip}
+.hits{background:#5C0E1E;color:var(--cream);isolation:isolate;overflow:clip}
 .hits .pin{padding:56px 0 44px;background:radial-gradient(circle 950px at 36% 112%,rgba(147,25,46,.9),rgba(147,25,46,.45) 45%,rgba(147,25,46,0) 100%),radial-gradient(circle 900px at 92% 4%,rgba(147,25,46,.8),rgba(147,25,46,.38) 45%,rgba(147,25,46,0) 100%),linear-gradient(160deg,rgba(147,25,46,.45),rgba(147,25,46,.12) 55%,rgba(147,25,46,.3))}
 .hits .pin:before{content:"";position:absolute;z-index:-1;pointer-events:none;width:1500px;height:1500px;left:-560px;top:-680px;border-radius:50%;background:radial-gradient(closest-side,rgba(158,28,50,.95),rgba(147,25,46,.45) 50%,rgba(147,25,46,0))}
 .hits .pin:after{content:"";position:absolute;z-index:-1;pointer-events:none;width:1000px;height:1000px;right:-380px;bottom:-560px;border-radius:50%;background:radial-gradient(closest-side,rgba(147,25,46,.55),rgba(147,25,46,0)),repeating-conic-gradient(from 0deg,rgba(255,255,255,.035) 0 5deg,transparent 5deg 10deg);-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent);animation:spin 90s linear infinite}
@@ -290,7 +290,8 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .hits .head p{color:#E3B4B3}
 .hits .bar{background:rgba(255,255,255,.16)}
 .hits .bar i{background:var(--cream)}
-.hits .hc{box-shadow:0 34px 60px -30px rgba(30,2,8,.7)}
+.hits .hc{box-shadow:0 30px 70px -28px rgba(30,2,8,.5),0 14px 28px -18px rgba(30,2,8,.28);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+@media (hover:hover){.hits .hc:hover{box-shadow:0 46px 80px -30px rgba(30,2,8,.42),0 20px 34px -22px rgba(30,2,8,.22)}}
 .hc.end .lbl{color:var(--wine)}
 .hc.end h3 em{color:var(--wine)}
 
@@ -862,12 +863,12 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .gift .vis{min-height:470px;place-items:end center;padding-bottom:30px}
   .gift .txt{padding:44px 26px}
   .lf{grid-template-columns:1fr}
-  .hits .pin{position:relative;height:auto;padding:100px 0 40px}
+  .hits .pin{position:relative;height:auto;padding:100px 0 0}
   .hits .pin{background:radial-gradient(circle 120vw at 0% 0%,rgba(178,38,62,.95),rgba(150,26,48,.5) 45%,rgba(147,25,46,0) 100%),radial-gradient(circle 130vw at 30% 108%,rgba(170,34,58,.95),rgba(147,25,46,.45) 45%,rgba(147,25,46,0) 100%),radial-gradient(circle 80vw at 105% 40%,rgba(147,25,46,.55),rgba(147,25,46,0) 100%)}
   .hits .pin:before{width:170vw;height:170vw;left:-85vw;top:-95vw}
   .hits .pin:after{width:150vw;height:150vw;right:-75vw;bottom:-55vw}
   .hits{height:auto!important}
-  .track{overflow-x:auto;scroll-snap-type:x mandatory;padding:0 4vw 20px;scrollbar-width:none;transform:none!important}
+  .track{overflow-x:auto;scroll-snap-type:x mandatory;padding:0 4vw 80px;scrollbar-width:none;transform:none!important}
   .track::-webkit-scrollbar{display:none}
   .hc{scroll-snap-align:center;height:500px}
   .hits .hc.hcat{height:auto;width:min(310px,80vw);padding:12px;border-radius:28px}
