@@ -1019,7 +1019,7 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .dside{display:none}
 @media (min-width:901px){
   .dside{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;right:min(500px,100vw);width:340px;z-index:95;background:var(--cream);box-shadow:inset -14px 0 24px -22px rgba(42,12,19,.45);transform:translateX(calc(100% + min(500px,100vw)));visibility:hidden;transition:transform .7s var(--ease),visibility 0s .7s}
-  .drawer.on:not(.full)+.dside.has{transform:none;visibility:visible;transition:transform .9s var(--ease) .14s,visibility 0s}
+  .drawer.on:not(.full)~.dside.has{transform:none;visibility:visible;transition:transform .9s var(--ease) .14s,visibility 0s}
   /* шапка ровно той же высоты, что у корзины — линии под заголовками на одном уровне */
   .drawer .hd,.dsh{height:79px}
   .dsh{padding:0 26px;display:flex;align-items:center;border-bottom:1px solid rgba(42,12,19,.08)}
