@@ -1193,3 +1193,5 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .fdr.on{transform:translateX(var(--dx,0px))}
   .fdr.drag{transition:none!important}
 }
+/* цена со скидкой — бордовая, как акцентные кнопки (каталог, хиты, подбор, карточка, корзина, допы); старая цена остаётся серой */
+.psale,.prow span.psale{color:var(--wine)}
