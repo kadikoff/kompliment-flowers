@@ -118,6 +118,10 @@ function renderCart(){
   // апселл: шары и недорогие дополнения, которых ещё нет в корзине
   const ups=[15,6,3,14,36,31].filter(id=>!cart.find(c=>c.id==id)).slice(0,4);
   $('#upsell').style.display=n&&!coOpen?'':'none';
+  // ПК: те же допы в панели слева от корзины (до 5 штук); пусто — панель прячется
+  {const ds=[15,6,3,14,36,31].filter(id=>!cart.find(c=>c.id==id)).slice(0,5);
+   $('#dside').classList.toggle('has',!!(n&&ds.length));
+   $('#dsL').innerHTML=ds.map(id=>{const p=byId[id];return `<div class="dsi"><img src="${p.img}" alt="" data-dgo="${id}"><div><h4 data-dgo="${id}">${p.name}</h4><div class="p">${fmt(p.price)}${p.old?`<s>${fmt(p.old)}</s>`:''}</div><button type="button" data-dadd="${id}">+ В корзину</button></div></div>`}).join('')}
   $('#upRow').innerHTML=ups.map(id=>{const p=byId[id];return `<div class="up" data-up="${id}"><img src="${p.img}" alt=""><b>${p.name}</b><span>+ ${fmt(p.price)}</span></div>`}).join('');
   $('#goCo').disabled=!n;$('#goCo').style.opacity=n?1:.4;
   if(coOpen){if(n)$('#goCo').textContent='Оплатить онлайн';else if(!undo.length)setCo(false)}
@@ -142,6 +146,10 @@ $('#cList').onclick=e=>{
   if(d){const c=cart.find(c=>c.id==d.dataset.dq);if(c.q+ +d.dataset.d<1)removeItem(c);else c.q+=+d.dataset.d}
   if(r){const c=cart.find(c=>c.id==r.dataset.rm);if(c)removeItem(c)}
   if(d||r){save();renderCart();markCards()}
+};
+$('#dsL').onclick=e=>{
+  const a=e.target.closest('[data-dadd]');if(a){add(a.dataset.dadd,1);return}
+  const g=e.target.closest('[data-dgo]');if(g){cFrom=null;dr.classList.remove('on');openModal(g.dataset.dgo,[...$$('#dsL [data-dadd]')].map(b=>b.dataset.dadd));mFrom='drawer'}
 };
 $('#upRow').onclick=e=>{if(upDrag){upDrag=false;return}const u=e.target.closest('[data-up]');if(u)add(u.dataset.up,1)};
 // лента «Добавьте к букету» на ПК: стрелки, колесо мыши и перетаскивание

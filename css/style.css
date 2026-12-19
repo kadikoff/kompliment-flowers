@@ -1013,3 +1013,26 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
   .drawer.on{transform:translateX(var(--dx,0px))}
   .drawer.drag{transition:none!important}
 }
+
+/* ПК: панель «Добавьте к букету» — выдвигается из-под корзины слева (как у Ferm Living).
+   Стоит вплотную к левому краю корзины и ниже её по слоям; на закрытии уезжает обратно под неё. */
+.dside{display:none}
+@media (min-width:901px){
+  .dside{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;right:min(500px,100vw);width:310px;z-index:95;background:var(--cream);box-shadow:inset -14px 0 24px -22px rgba(42,12,19,.45);transform:translateX(calc(100% + min(500px,100vw)));visibility:hidden;transition:transform .7s var(--ease),visibility 0s .7s}
+  .drawer.on:not(.full)+.dside.has{transform:none;visibility:visible;transition:transform .9s var(--ease) .14s,visibility 0s}
+  .dsh{padding:28px 24px 20px;min-height:83px;display:flex;align-items:center;border-bottom:1px solid rgba(42,12,19,.08)}
+  .dsh h3{font:400 24px/1.1 var(--serif)}
+  .dsb{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 24px 20px;scrollbar-width:thin}
+  .dsi{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:start;padding:16px 0;border-bottom:1px solid rgba(42,12,19,.08)}
+  .dsi:last-child{border-bottom:0}
+  .dsi img{width:72px;height:90px;border-radius:12px;object-fit:cover;cursor:pointer;transition:transform .4s var(--ease),filter .3s}
+  .dsi img:hover{transform:scale(1.04);filter:brightness(1.05)}
+  .dsi h4{font:500 15.5px/1.2 var(--serif);margin-bottom:4px;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .25s}
+  .dsi h4:hover{color:var(--wine)}
+  .dsi .p{font-weight:700;font-size:14px}
+  .dsi .p s{font-weight:400;color:var(--ink2);opacity:.75;margin-left:6px;font-size:12.5px}
+  .dsi button{margin-top:10px;height:32px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(42,12,19,.2);font-weight:600;font-size:12.5px;color:var(--ink);transition:.3s var(--ease)}
+  .dsi button:hover{background:var(--wine);border-color:var(--wine);color:#fff}
+  /* на ПК допы живут в панели — в самой корзине ленту не дублируем */
+  .drawer #upsell{display:none!important}
+}
