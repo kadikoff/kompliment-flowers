@@ -381,7 +381,7 @@ const fdr=$('#fdr'),fBd=$('#fBd');
 {const ck='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
  const grp=g=>{const o=g.opts.map(([v,l,sw])=>{const a=`type="button" class="fo" data-k="${g.k}" data-v="${v}" aria-pressed="false"`;
    if(g.type=='sw')return `<button ${a}><i class="sw" style="--sw:${sw}">${ck}</i><span>${l}</span><sup></sup></button>`;
-   if(g.type=='sw2')return `<button ${a} role="switch"><span>${l}${v=='gift'?` <em>от ${nfmt(GIFT)}\u00a0₽</em>`:''}</span><sup></sup><i class="tg"></i></button>`;
+   if(g.type=='sw2')return `<button ${a} role="switch"><span>${l}${v=='gift'?` <em>от ${nfmt(GIFT)}\u00a0₽</em>`:''}</span><sup></sup><i class="ftg"></i></button>`;
    return `<button ${a}><span>${l}</span><sup></sup></button>`}).join('');
   return `<section class="fg fg-${g.type||'ch'}" id="fg-${g.k}"><h4>${g.t}</h4><div class="fos">${o}</div></section>`};
  fBd.innerHTML=`<div class="fcat" id="fCat" hidden></div>

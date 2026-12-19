@@ -1162,10 +1162,10 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .fg-sw2 .fo+.fo{border-top:1px solid rgba(42,12,19,.06)}
 .fg-sw2 .fo span{flex:1}
 .fg-sw2 .fo em{font:400 13px var(--sans);color:var(--ink2)}
-.tg{flex:none;position:relative;width:42px;height:24px;border-radius:99px;background:rgba(42,12,19,.14);transition:background .3s var(--ease)}
-.tg:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .3s var(--ease)}
-.fo.on .tg{background:var(--wine2)}
-.fo.on .tg:after{transform:translateX(18px)}
+.fo .ftg{flex:none;position:relative;width:42px;height:24px;border-radius:99px;background:rgba(42,12,19,.14);transition:background .3s var(--ease)}
+.fo .ftg:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .3s var(--ease)}
+.fo.on .ftg{background:var(--wine2)}
+.fo.on .ftg:after{transform:translateX(18px)}
 /* низ панели */
 .fft{flex:none;display:flex;align-items:center;gap:14px;padding:16px 30px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(42,12,19,.08);background:var(--paper)}
 .freset{flex:none;height:52px;padding:0 4px;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(42,12,19,.3);white-space:nowrap;transition:opacity .25s}
