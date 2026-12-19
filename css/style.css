@@ -1188,3 +1188,8 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .fbtn:hover,.bar2 .sort:hover{border-color:var(--ink)}
 .fbtn.act,.bar2 .sort.act{border-color:var(--wine2)}
 @media (max-width:900px){.fbtn,.bar2 .sort{background-color:#fff}}
+/* телефон: панель фильтров едет за пальцем при свайпе вправо */
+@media (max-width:900px){
+  .fdr.on{transform:translateX(var(--dx,0px))}
+  .fdr.drag{transition:none!important}
+}

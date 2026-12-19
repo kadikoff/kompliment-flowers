@@ -406,6 +406,22 @@ function fUpd(){
 }
 function fOpen(){D=fclone(F);D.cat=fil;fLo.value=D.lo!=null?nfmt(D.lo):'';fHi.value=D.hi!=null?nfmt(D.hi):'';fUpd();fBd.scrollTop=0;fdr.classList.add('on');lock(true);$$('#fNav button').forEach((b,i)=>b.classList.toggle('on',!i))}
 function fClose(){fdr.classList.remove('on');lock(false);D=null}
+// телефон: панель фильтров можно смахнуть вправо — едет за пальцем и закрывается (как крестик, без применения).
+// Не мешаем полям цены, ползунку и ленте разделов, если её уже прокрутили.
+{let x0=0,y0=0,ax=0,dx=0,h=[],on=false;
+ const look=(x,anim)=>{fdr.classList.toggle('drag',!anim);fdr.style.setProperty('--dx',x+'px');ov.style.transition=anim?'':'none';ov.style.opacity=anim?'':String(1-Math.min(1,x/innerWidth)*.85)};
+ fdr.addEventListener('touchstart',e=>{on=false;if(!mob()||!fdr.classList.contains('on')||e.touches.length>1)return;const t=e.target;
+   if(t.closest('input,textarea,select'))return;const n=t.closest('.fnav');if(n&&n.scrollLeft>1)return;
+   on=true;x0=e.touches[0].clientX;y0=e.touches[0].clientY;ax=0;dx=0;h=[]},{passive:true});
+ fdr.addEventListener('touchmove',e=>{if(!on)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
+   if(!ax){if(Math.max(Math.abs(x),Math.abs(y))<8)return;ax=x>Math.abs(y)?1:-1;if(ax<0){on=false;return}}
+   if(e.cancelable)e.preventDefault();const now=performance.now();h.push([now,x]);while(h.length>2&&now-h[0][0]>100)h.shift();
+   dx=Math.max(0,x);look(dx,false)},{passive:false});
+ const end=()=>{if(!on||ax!==1){on=false;return}on=false;const h0=h[0],h1=h[h.length-1];
+   let v=h0&&h1[0]>h0[0]?(h1[1]-h0[1])/(h1[0]-h0[0]):0;if(!h1||performance.now()-h1[0]>90)v=0;
+   if(dx>Math.min(120,innerWidth*.3)||(v>.45&&dx>20)){fdr.classList.remove('drag');ov.style.transition='';ov.style.opacity='';fClose();fdr.style.setProperty('--dx','0px')}
+   else look(0,true)};
+ fdr.addEventListener('touchend',end);fdr.addEventListener('touchcancel',end);}
 function setCat(k){fil=k;$$('#filters .chip').forEach(c=>c.classList.toggle('on',c.dataset.f==k))}
 function fApply(){normP(D);F=fclone(D);delete F.cat;setCat(D.cat);fClose();shown=STEP;renderGrid(true);catTop()}
 $('#fOpen').onclick=fOpen;$('#fX').onclick=fClose;$('#fApply').onclick=()=>{if(D)fApply()};
