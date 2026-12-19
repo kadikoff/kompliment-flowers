@@ -7,7 +7,7 @@
 <title>Комплимент — доставка цветов в Оренбурге</title>
 <meta name="description" content="Букеты от Комплимента со вкусом любви. Доставка цветов в Оренбурге, подарок к каждой покупке от 2&nbsp;500&nbsp;₽.">
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=20261219b">
+<link rel="stylesheet" href="css/style.css?v=20261219e">
 <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/playfair-display-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
@@ -191,11 +191,13 @@
         <span class="gi" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3.5 26 7v8.2c0 6.3-4.2 11-10 13.3C10.2 26.2 6 21.5 6 15.2V7Z"/><path d="M11.2 16.2l3.3 3.3 6.4-6.8"/></svg></span>
         <div class="gt"><h3>Остались недовольны букетом — <em>заменим</em> или <em>вернём</em> деньги</h3></div>
       </div>
-      <div class="side"><p>47 букетов: от маленького знака внимания до 101 розы с шарами. Нажмите на фото — покажем подробнее.</p><select class="sort" id="sort" aria-label="Сортировка"><option value="def">Сначала популярные</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option><option value="sale">Сначала со скидкой</option></select></div>
+      <div class="side"><p>47 букетов: от маленького знака внимания до 101 розы с шарами. Нажмите на фото — покажем подробнее.</p></div>
     </div>
     <div class="bar2">
       <div class="chips" id="filters"></div>
+      <div class="ftools"><button type="button" class="fbtn" id="fOpen" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span>Все фильтры</span><b id="fCnt" hidden></b></button><select class="sort" id="sort" aria-label="Сортировка"><option value="def">Сначала популярные</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option><option value="sale">Сначала со скидкой</option></select></div>
     </div>
+    <div class="afil" id="afil" hidden></div>
     <div class="grid4" id="grid"></div>
     <div class="more" id="more"><span id="moreTxt"></span><div class="pb"><i id="morePb"></i></div><button class="btn btn-o" id="moreBtn">Загрузить ещё</button></div>
     <div class="custom rv">
@@ -336,6 +338,13 @@
   </div>
   <div class="ft" id="dft"><div class="tot"><b id="tot">0&nbsp;₽</b><span id="totS">Итого</span></div><button class="btn btn-w" id="goCo">К оформлению</button></div>
 </aside>
+<!-- каталог: панель «Все фильтры» (наполняется из js) -->
+<aside class="fdr" id="fdr" role="dialog" aria-modal="true" aria-labelledby="fT">
+  <div class="fhd"><h3 id="fT">Фильтры</h3><button type="button" class="xbtn" id="fX" aria-label="Закрыть">×</button></div>
+  <nav class="fnav" id="fNav" aria-label="Разделы фильтров"></nav>
+  <div class="fbd" id="fBd"></div>
+  <div class="fft"><button type="button" class="freset" id="fReset">Сбросить всё</button><button type="button" class="btn btn-w" id="fApply">Показать</button></div>
+</aside>
 <!-- ПК: панель «Добавьте к букету» выдвигается из-под корзины слева -->
 <aside class="dside" id="dside" aria-label="Добавьте к букету"><div class="dsh"><h3>Добавьте к букету</h3></div><div class="dsb" id="dsL"></div></aside>
 
@@ -445,6 +454,6 @@
 <img data-n="46" data-k="2" src="img/catalog/46-2.webp">
 </template>
 
-<script src="js/main.js?v=20261219b"></script>
+<script src="js/main.js?v=20261219e"></script>
 </body>
 </html>
