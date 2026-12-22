@@ -492,6 +492,18 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-add]');if(a){e.preventDefault();add(a.dataset.add,1,a.closest('.card').querySelector('.ph img'));return}
   const o=e.target.closest('[data-open]');if(o){openModal(o.dataset.open,o.closest('#grid')?list().map(p=>String(p.id)):(()=>{const box=o.closest('.res,.hits');return box?[...new Set([...box.querySelectorAll('[data-open]')].map(x=>x.dataset.open))]:null})());const sl=o.querySelector('.sl'),ci=sl?PG.idx(sl):0;if(ci>0)setPhoto(ci);return}
 });
+/* ---------- акции ---------- */
+// Первая в списке — главная. Сетка сама подстраивается под число акций (1 — широкий баннер, 2 — пополам, 3–4 — мозаика).
+// kind: set — три букета, третий бесплатно; photo — фото на всю карточку. cat — какой раздел каталога открыть.
+const PROMOS=[
+ {kind:'set',when:'Каждый день',name:'Три букета <em>по цене двух</em>',text:'Соберите любые три букета из каталога: платите за два, самый недорогой дарим.',go:'Выбрать букеты',cat:'all',img:['img/hit-1.webp','img/hit-2.webp','img/hit-3.webp']},
+ {kind:'photo',when:'Пн–Чт, 12:00–15:00',name:'Доставка <em>бесплатно</em>',text:'Закажите букет на дневные часы, и мы привезём его за наш счёт.',go:'Выбрать букет',cat:'all',img:['img/delivery.jpg'],pos:'50% 22%'},
+ {kind:'photo',when:'Суббота и воскресенье',name:'Розы <em>−15%</em>',text:'Скидка выходного дня на все букеты из роз.',go:'Смотреть розы',cat:'rose',img:['img/catalog/33.webp'],pos:'50% 80%'},
+ {kind:'photo',when:'6–8 марта',name:'Тюльпаны <em>−10%</em>',text:'К 8 Марта для мам, жён и коллег.',go:'Смотреть тюльпаны',cat:'tulip',img:['img/catalog/08.webp'],pos:'50% 100%'}
+];
+{const box=$('#promos');box.dataset.n=Math.min(PROMOS.length,5);$('#akcii').hidden=!PROMOS.length;$$('.nav a[href="#akcii"]').forEach(a=>a.hidden=!PROMOS.length);
+ box.innerHTML=PROMOS.map((a,i)=>`<a class="prm ${a.kind} rv${i?' d'+Math.min(i,3):''}" href="#katalog" data-pcat="${a.cat}"><div class="pim">${a.img.map((s,j)=>`<img src="${s}" alt="" loading="lazy"${a.pos?` style="object-position:${a.pos}"`:''}>`).join('')}${a.kind=='set'?'<i class="free">бесплатно</i>':''}</div><div class="ptx"><span class="pw">${a.when}</span><h3>${a.name}</h3><p>${a.text}</p><span class="pgo">${a.go}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>`).join('');
+ box.onclick=e=>{const a=e.target.closest('[data-pcat]');if(a){setCat(a.dataset.pcat);shown=STEP;renderGrid(false)}}}
 renderGrid(false);
 // ===== Листалка фото — одна на весь сайт: каталог, хиты, подбор, открытая карточка =====
 // Устроена как Swiper / Instagram, а не на прокрутке браузера:
