@@ -504,10 +504,10 @@ const PROMOS=[
  {sign:'−10%',name:'Тюльпаны к 8 Марта',text:'Для мам, жён и коллег.',when:'6–8 марта',go:'Смотреть тюльпаны',cat:'tulip'}
 ];
 {const box=$('#promos'),n=PROMOS.length,e=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
- const wide=(i,c)=>i<(c-n%c)%c;$('#akcii').hidden=!n;$$('.nav a[href="#akcii"]').forEach(a=>a.hidden=!n);
+ $('#akcii').hidden=!n;$$('.nav a[href="#akcii"]').forEach(a=>a.hidden=!n);
  const used=new Set();
  box.innerHTML=PROMOS.map((a,i)=>{const L=P.filter(p=>inCat(p,a.cat)).sort((x,y)=>rank(x.id)-rank(y.id)).map(p=>p.img),im=a.img||L.find(s=>!used.has(s))||L[0];used.add(im);
-  return `<a class="prm${[4,3,2].map(c=>wide(i,c)?' w'+c:'').join('')}${n==1?' solo':''} rv${i%4?' d'+i%4:''}" href="#katalog" data-pcat="${e(a.cat)}"><div class="pim">${im?`<img src="${e(im)}" alt="" loading="lazy">`:''}${a.sign?`<b class="sg">${e(a.sign)}</b>`:''}</div><div class="ptx">${a.when?`<span class="pw">${e(a.when)}</span>`:''}<h3>${e(a.name)}</h3>${a.text?`<p>${e(a.text)}</p>`:''}<span class="pgo">${e(a.go||'Выбрать букет')}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>`}).join('');
+  return `<a class="prm rv${i%4?' d'+i%4:''}" href="#katalog" data-pcat="${e(a.cat)}"><div class="pim">${im?`<img src="${e(im)}" alt="" loading="lazy">`:''}${a.sign?`<b class="sg">${e(a.sign)}</b>`:''}</div><div class="ptx">${a.when?`<span class="pw">${e(a.when)}</span>`:''}<h3>${e(a.name)}</h3>${a.text?`<p>${e(a.text)}</p>`:''}<span class="pgo">${e(a.go||'Выбрать букет')}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>`}).join('');
  box.onclick=ev=>{const a=ev.target.closest('[data-pcat]');if(a){setCat(a.dataset.pcat);shown=STEP;renderGrid(false)}}}
 renderGrid(false);
 // ===== Листалка фото — одна на весь сайт: каталог, хиты, подбор, открытая карточка =====

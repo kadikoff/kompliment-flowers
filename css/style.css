@@ -1197,16 +1197,14 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .psale,.prow span.psale{color:var(--wine)}
 
 /* ---------- акции ---------- */
-/* Та же сетка, что у товаров (.grid4: 4 → 3 → 2 в ряд), и та же рамка фото 4:5. Высоту и кадр настраивать не нужно.
-   Если ряд неполный, первые карточки занимают два места: фото того же размера, текст рядом.
-   Классы w4/w3/w2 — какие карточки широкие при 4, 3 и 2 колонках, solo — акция одна; их ставит main.js */
+/* Та же сетка, что у товаров (.grid4: 4 → 3 → 2 в ряд), и та же рамка фото 4:5. Все карточки одинаковые при любом числе акций */
 .promo{padding:140px 0 0}
 .promo[hidden],.nav a[hidden]{display:none}
-.promos{margin-top:56px;grid-auto-flow:dense}
+.promos{margin-top:56px}
 .prm{display:flex;flex-direction:column;min-width:0;color:var(--ink)}
 .prm .pim{position:relative;flex:none;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--blush)}
 .prm .pim img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
-.prm .sg{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);background:var(--wine);color:#fff;font:500 24px/1 var(--serif);padding:10px 16px 12px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prm .sg{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);background:var(--wine);color:#fff;font-size:14px;font-weight:700;line-height:18px;padding:6px 12px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prm .ptx{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:16px 4px 0;min-width:0}
 .prm .pw{font-size:13.5px;font-weight:700;color:var(--wine);margin-bottom:6px}
 .prm h3{font:500 22px/1.2 var(--serif);max-width:100%;overflow-wrap:break-word;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:.08em}
@@ -1215,31 +1213,12 @@ html:not(.js) .h1 em svg path{stroke-dashoffset:0}
 .prm .pgo svg{flex:none;transition:transform .4s var(--ease)}
 @media (hover:hover){.prm:hover .pgo svg{transform:translateX(5px)}.prm:hover .pim img{transform:scale(1.035)}}
 .prm:focus-visible{outline:3px solid var(--wine);outline-offset:4px;border-radius:var(--r)}
-@media (min-width:1181px){
- .prm.w4{grid-column:span 2;flex-direction:row;align-self:start;background:var(--blush);border-radius:var(--r)}
- .prm.w4 .pim{width:calc(50% - 11px)}
- .prm.w4 .ptx{padding:28px 26px}
- .prm.w4 h3{font-size:30px}.prm.w4 p{font-size:15.5px;margin-top:10px}
- .prm.solo{grid-column:1/-1}.prm.solo .pim{width:calc(25% - 16.5px)}.prm.solo .ptx{padding:40px 56px;justify-content:center}.prm.solo h3{font-size:52px}.prm.solo p{font-size:17px;max-width:52ch}.prm.solo .pgo{margin-top:10px}
-}
-@media (min-width:901px) and (max-width:1180px){
- .prm.w3{grid-column:span 2;flex-direction:row;align-self:start;background:var(--blush);border-radius:var(--r)}
- .prm.w3 .pim{width:calc(50% - 11px)}
- .prm.w3 .ptx{padding:24px 22px}
- .prm.w3 h3{font-size:27px}
- .prm.solo{grid-column:1/-1}.prm.solo .pim{width:calc(33.333% - 14.67px)}.prm.solo .ptx{padding:32px 40px;justify-content:center}.prm.solo h3{font-size:42px}.prm.solo p{font-size:16px;max-width:48ch}.prm.solo .pgo{margin-top:10px}
-}
-@media (max-width:900px){
- .prm.w2{grid-column:span 2;flex-direction:row;align-self:start;background:var(--blush);border-radius:var(--r)}
- .prm.w2 .pim{width:calc(50% - 6px)}
- .prm.w2 .ptx{padding:16px 14px}
-}
 @media (max-width:900px){
  .promo{padding-top:90px}
  .promos{margin-top:32px}
  .prm .ptx{padding-top:12px}
  .prm h3{font-size:18px}.prm p{font-size:13.5px}.prm .pw{font-size:12.5px}.prm .pgo{font-size:13.5px}
- .prm .sg{left:8px;top:8px;max-width:calc(100% - 16px);font-size:18px;padding:8px 12px 10px}
+ .prm .sg{left:8px;top:8px;max-width:calc(100% - 16px);font-size:12.5px;line-height:16px;padding:5px 10px}
 }
 /* шесть пунктов меню на небольших ноутбуках */
 @media (min-width:1181px) and (max-width:1360px){.hdr .wrap{gap:20px}.nav{gap:17px;font-size:13.5px}.nav a.ncat{padding:0 14px 0 10px}.hdr .tel{font-size:14px}}
